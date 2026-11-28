@@ -40,12 +40,14 @@ from Autodesk.Revit.DB import (
     ElementId,
     FamilyInstance,
     FilteredElementCollector,
+    LocationCurve,
     LocationPoint,
     Options,
 )
 
 from duHast.Data.Objects.Collectors import data_item as dItem
 from duHast.Data.Objects.Collectors.Properties.Geometry import geometry_base
+from duHast.Data.Objects.Collectors.Properties.Geometry import geometry_curve
 from duHast.Data.Objects.Collectors.Properties.data_level import DataLevel
 from duHast.Geometry.matrix import Matrix
 from duHast.Revit.Common.Geometry.points import (
@@ -104,6 +106,27 @@ DEFAULT_ITEM_CATEGORIES = [
 # Helper: location point + rotation
 # ---------------------------------------------------------------------------
 
+def get_location_xyz(revit_family_instance):
+    """
+    The point representing where an instance is: the location point of a point based
+    instance, the midpoint of the location curve of a line based one, None otherwise.
+
+    :param revit_family_instance: A placed Revit family instance.
+    :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: The position in internal units (feet), or None.
+    :rtype: Autodesk.Revit.DB.XYZ or None
+    """
+
+    location = revit_family_instance.Location
+    if isinstance(location, LocationPoint):
+        return location.Point
+    if isinstance(location, LocationCurve) and location.Curve is not None:
+        # normalized parameter, so it works for bound curves of any type
+        return location.Curve.Evaluate(0.5, True)
+    return None
+
+
 def get_location_data(revit_family_instance):
     """
     Extracts the placement location and orientation of a family instance and
@@ -113,8 +136,9 @@ def get_location_data(revit_family_instance):
     - ``rotation_coord``    - 3 x 3 rotation matrix derived from the instance's
                               local transform (each row is a basis vector [x, y, z])
 
-    Only :class:`Autodesk.Revit.DB.LocationPoint` instances are supported.
-    Line-based placements (``LocationCurve``) return *None*.
+    :class:`Autodesk.Revit.DB.LocationPoint` instances report their point;
+    line-based placements (``LocationCurve``) report the curve's midpoint. Any
+    other location type returns *None*.
 
     :param revit_family_instance: A placed Revit family instance.
     :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
@@ -124,14 +148,14 @@ def get_location_data(revit_family_instance):
     :rtype: :class:`.DataGeometryBase` or None
     """
 
-    location = revit_family_instance.Location
-    if not isinstance(location, LocationPoint):
+    position = get_location_xyz(revit_family_instance)
+    if position is None:
         return None
 
     loc_point = geometry_base.DataGeometryBase(data_type="location_point")
 
     # --- position (x/y/z in metric mm) ---
-    loc_point.translation_coord = convert_XYZ_to_point3(location.Point)
+    loc_point.translation_coord = convert_XYZ_to_point3(position)
 
     # --- orientation: rows of the local-to-world rotation matrix ---
     # GetTransform() returns the full local coordinate system of the instance.
@@ -152,6 +176,41 @@ def get_location_data(revit_family_instance):
     return loc_point
 
 
+def get_location_curve_data(revit_family_instance):
+    """
+    Returns the location curve of a line based family instance (metric mm), or
+    *None* for any other placement.
+
+    Start and end point are taken from the curve's end points, the midpoint and
+    rotation from :func:`get_location_data`. An unbound curve has no end points and
+    yields *None*.
+
+    :param revit_family_instance: A placed Revit family instance.
+    :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: A populated curve data object, or None.
+    :rtype: :class:`.DataGeometryCurve` or None
+    """
+
+    location = revit_family_instance.Location
+    if not isinstance(location, LocationCurve) or location.Curve is None:
+        return None
+    curve = location.Curve
+    if not curve.IsBound:
+        return None
+
+    base = get_location_data(revit_family_instance)
+    if base is None:
+        return None
+
+    curve_d = geometry_curve.DataGeometryCurve()
+    curve_d.translation_coord = base.translation_coord
+    curve_d.rotation_coord = base.rotation_coord
+    curve_d.start_point = convert_XYZ_to_point3(curve.GetEndPoint(0))
+    curve_d.end_point = convert_XYZ_to_point3(curve.GetEndPoint(1))
+    return curve_d
+
+
 # ---------------------------------------------------------------------------
 # Helper: room ids
 # ---------------------------------------------------------------------------
@@ -170,8 +229,9 @@ def get_room_ids(doc, revit_family_instance):
     2. **Direct property** - ``FamilyInstance.Room`` is tried when the phase
        loop yields nothing (e.g. older family hosting types).
     3. **Point fallback** - if both of the above return nothing, the instance's
-       ``LocationPoint`` is used with ``Document.GetRoomAtPoint`` to perform a
-       spatial lookup against the last project phase.
+       location (the point, or the midpoint of a line based instance's curve) is
+       used with ``Document.GetRoomAtPoint`` to perform a spatial lookup against
+       the last project phase.
 
     .. note::
         Doors and windows should use ``FamilyInstance.FromRoom`` /
@@ -215,10 +275,10 @@ def get_room_ids(doc, revit_family_instance):
     # --- 3. point-based fallback using the last phase ---
     if not room_ids:
         try:
-            location = revit_family_instance.Location
-            if isinstance(location, LocationPoint):
+            position = get_location_xyz(revit_family_instance)
+            if position is not None:
                 last_phase = doc.Phases.get_Item(doc.Phases.Size - 1)
-                room = doc.GetRoomAtPoint(location.Point, last_phase)
+                room = doc.GetRoomAtPoint(position, last_phase)
                 if room is not None:
                     room_ids.append(room.Id.Value)
         except Exception:
@@ -499,8 +559,9 @@ def populate_data_item_object(doc, revit_family_instance):
     - design set / option membership
     - model name
 
-    Returns *None* when the instance has no valid :class:`LocationPoint`
-    (e.g. line-based families).
+    Line-based families are included: ``location_point`` holds the curve midpoint
+    and ``location_curve`` the start / end points. Returns *None* only when the
+    instance has neither a point nor a curve location.
 
     :param doc: Current Revit model document.
     :type doc: Autodesk.Revit.DB.Document
@@ -511,13 +572,15 @@ def populate_data_item_object(doc, revit_family_instance):
     :rtype: :class:`.DataItem` or None
     """
 
-    # resolve location first - skip line-based placements
+    # resolve location first - point or line based; anything else has no usable location
     location_data = get_location_data(revit_family_instance)
     if location_data is None:
         return None
 
     data_i = dItem.DataItem()
     data_i.location_point = location_data
+    # line based placements additionally carry their curve (None for point based)
+    data_i.location_curve = get_location_curve_data(revit_family_instance)
 
     # footprint, measured in the instance's own frame so a rotated item keeps its
     # angle. Empty when the family carries no solid geometry, which is not grounds

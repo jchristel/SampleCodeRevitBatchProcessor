@@ -106,6 +106,27 @@ DEFAULT_ITEM_CATEGORIES = [
 # Helper: location point + rotation
 # ---------------------------------------------------------------------------
 
+def get_location_xyz(revit_family_instance):
+    """
+    The point representing where an instance is: the location point of a point based
+    instance, the midpoint of the location curve of a line based one, None otherwise.
+
+    :param revit_family_instance: A placed Revit family instance.
+    :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: The position in internal units (feet), or None.
+    :rtype: Autodesk.Revit.DB.XYZ or None
+    """
+
+    location = revit_family_instance.Location
+    if isinstance(location, LocationPoint):
+        return location.Point
+    if isinstance(location, LocationCurve) and location.Curve is not None:
+        # normalized parameter, so it works for bound curves of any type
+        return location.Curve.Evaluate(0.5, True)
+    return None
+
+
 def get_location_data(revit_family_instance):
     """
     Extracts the placement location and orientation of a family instance and
@@ -127,14 +148,8 @@ def get_location_data(revit_family_instance):
     :rtype: :class:`.DataGeometryBase` or None
     """
 
-    location = revit_family_instance.Location
-    if isinstance(location, LocationPoint):
-        position = location.Point
-    elif isinstance(location, LocationCurve) and location.Curve is not None:
-        # line based: the midpoint stands in as the position, so consumers reading
-        # location_point keep working. The curve itself is in get_location_curve_data.
-        position = location.Curve.Evaluate(0.5, True)
-    else:
+    position = get_location_xyz(revit_family_instance)
+    if position is None:
         return None
 
     loc_point = geometry_base.DataGeometryBase(data_type="location_point")
@@ -214,8 +229,9 @@ def get_room_ids(doc, revit_family_instance):
     2. **Direct property** - ``FamilyInstance.Room`` is tried when the phase
        loop yields nothing (e.g. older family hosting types).
     3. **Point fallback** - if both of the above return nothing, the instance's
-       ``LocationPoint`` is used with ``Document.GetRoomAtPoint`` to perform a
-       spatial lookup against the last project phase.
+       location (the point, or the midpoint of a line based instance's curve) is
+       used with ``Document.GetRoomAtPoint`` to perform a spatial lookup against
+       the last project phase.
 
     .. note::
         Doors and windows should use ``FamilyInstance.FromRoom`` /
@@ -259,10 +275,10 @@ def get_room_ids(doc, revit_family_instance):
     # --- 3. point-based fallback using the last phase ---
     if not room_ids:
         try:
-            location = revit_family_instance.Location
-            if isinstance(location, LocationPoint):
+            position = get_location_xyz(revit_family_instance)
+            if position is not None:
                 last_phase = doc.Phases.get_Item(doc.Phases.Size - 1)
-                room = doc.GetRoomAtPoint(location.Point, last_phase)
+                room = doc.GetRoomAtPoint(position, last_phase)
                 if room is not None:
                     room_ids.append(room.Id.Value)
         except Exception:

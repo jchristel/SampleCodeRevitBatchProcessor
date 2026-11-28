@@ -75,6 +75,50 @@ def get_family_name(instance):
         return None
 
 
+def get_placement_type(instance):
+    """
+    Returns how the instance's family is placed: the name of its Autodesk.Revit.DB.FamilyPlacementType
+    ('OneLevelBased', 'TwoLevelsBased', 'WorkPlaneBased', 'OneLevelBasedHosted', 'CurveBased', 'CurveBasedDetail',
+    'CurveDrivenStructural', 'ViewBased', 'Adaptive', ...).
+
+    A property of the FAMILY, so every instance of one family answers the same. It separates what FamilyInstance.Host cannot:
+    a wall hosted family and a line based one both have an empty Host when the host could not be resolved, and a work plane
+    based family answers a level, a face of another element or nothing.
+
+    :param instance: A placed family instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: The placement type name, None if unreadable.
+    :rtype: str or None
+    """
+
+    try:
+        return str(instance.Symbol.Family.FamilyPlacementType)
+    except Exception:
+        return None
+
+
+def get_unique_id(instance):
+    """
+    Returns the instance's Revit UniqueId: an episode GUID plus the hex element id.
+
+    Survives save, reopen, Save As, worksharing and upgrade; changes when the element is deleted and made again, copied,
+    or copied into another document.
+
+    :param instance: A placed family instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: The unique id, None if unreadable.
+    :rtype: str or None
+    """
+
+    try:
+        value = instance.UniqueId
+        return str(value) if value else None
+    except Exception:
+        return None
+
+
 def get_host_info(instance):
     """
     Returns what an instance is hosted on.
@@ -231,7 +275,7 @@ def get_nested_instance_ids(doc, built_in_category):
 
 def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
     """
-    Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name and host.
+    Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name, host, placement type and unique id.
 
     ONE spatial reference per instance: identify_by 'room' reads get_Room(phase), 'space' reads get_Space(phase) (a services model that
     holds spaces and no rooms). Never both, the walk is the slow half of an export. An instance whose lookup raises is recorded with no
@@ -248,7 +292,7 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
 
     :raises ValueError: when identify_by is neither.
 
-    :return: Instance id (int) mapped to {'reference': int or None, 'category': str or None, 'family_name': str or None, 'host': dict or None}.
+    :return: Instance id (int) mapped to {'reference': int or None, 'category': str or None, 'family_name': str or None, 'host': dict or None, 'placement_type': str or None, 'unique_id': str or None}.
     :rtype: dict
     """
 
@@ -281,6 +325,8 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
                 "category": category_name,
                 "family_name": get_family_name(instance),
                 "host": get_host_info(instance),
+                "placement_type": get_placement_type(instance),
+                "unique_id": get_unique_id(instance),
             }
     return facts
 

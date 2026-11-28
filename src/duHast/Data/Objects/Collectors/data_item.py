@@ -38,6 +38,7 @@ from duHast.Data.Objects.Collectors.Properties import data_revit_model
 from duHast.Data.Objects.Collectors import data_base
 from duHast.Data.Objects.Collectors.Properties import data_element_geometry_base
 from duHast.Data.Objects.Collectors.Properties.Geometry import geometry_base
+from duHast.Data.Objects.Collectors.Properties.Geometry import geometry_curve
 from duHast.Data.Objects.Collectors.Properties.data_property_names import (
     DataPropertyNames,
 )
@@ -83,6 +84,9 @@ class DataItem(
         self.rooms = []
         # location in the model: x/y/z position (translation_coord) and facing direction (rotation_coord)
         self.location_point = geometry_base.DataGeometryBase(data_type="location_point")
+        # location curve of a line based instance (start / end / midpoint, mm). None for point based
+        # items, which keep using location_point.
+        self.location_curve = None
         self.instance_properties = data_instance_properties.DataInstanceProperties()
         self.type_properties = data_type_properties.DataTypeProperties()
         self.level = data_level.DataLevel()
@@ -118,6 +122,12 @@ class DataItem(
                 if location_point_data is not None:
                     self.location_point = geometry_base.DataGeometryBase(
                         data_type="location_point", j=location_point_data
+                    )
+
+                location_curve_data = json_var.get(DataPropertyNames.LOCATION_CURVE, None)
+                if location_curve_data is not None:
+                    self.location_curve = geometry_curve.DataGeometryCurve(
+                        j=location_curve_data
                     )
 
                 self.instance_properties = (
@@ -168,6 +178,7 @@ class DataItem(
             return NotImplemented
         return (
             self.location_point == other.location_point
+            and self.location_curve == other.location_curve
             and self.instance_properties == other.instance_properties
             and self.type_properties == other.type_properties
             and self.level == other.level
@@ -189,6 +200,7 @@ class DataItem(
         return hash(
             (
                 self.location_point,
+                self.location_curve,
                 self.instance_properties,
                 self.type_properties,
                 self.level,

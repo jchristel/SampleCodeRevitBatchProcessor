@@ -174,6 +174,35 @@ def get_host_info(instance):
     return {"kind": kind, "id": host_id, "face_hosted": face_hosted}
 
 
+def get_host_face_normal(doc, instance):
+    """
+    Returns the unit normal of the face a work plane based instance is hosted on, where the instance sits on it.
+
+    The normal is what says whether the face is a floor's top (0, 0, 1), a ceiling's underside (0, 0, -1) or a wall's side. A level
+    hosted instance has no face and reports None. A curved face's normal is the one at the instance.
+
+    :param doc: Current Revit model document.
+    :type doc: Autodesk.Revit.DB.Document
+    :param instance: A placed family instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: A dictionary with keys 'x', 'y' and 'z'; None when the instance is not hosted on a face or the face is unreadable.
+    :rtype: dict or None
+    """
+
+    try:
+        reference = instance.HostFace
+        point = instance.Location.Point
+        if reference is None or point is None:
+            return None
+        face = doc.GetElement(reference.ElementId).GetGeometryObjectFromReference(reference)
+        projected = face.Project(point)
+        normal = face.ComputeNormal(projected.UVPoint) if projected is not None else face.FaceNormal
+        return {"x": float(normal.X), "y": float(normal.Y), "z": float(normal.Z)}
+    except Exception:
+        return None
+
+
 def get_insertion_point(instance):
     """
     Returns the plan position (Revit internal units, feet) of an instance's location point.

@@ -119,6 +119,27 @@ def get_unique_id(instance):
         return None
 
 
+def get_mirrored(instance):
+    """
+    Returns whether an instance is mirrored (FamilyInstance.Mirrored).
+
+    Not to be read off the instance transform: a mirrored instance can report the same axes as an unmirrored one, while its
+    geometry, nested components and room calculation point are on the other side. Nor off the flip flags: most families
+    that report a mirrored instance can not flip at all.
+
+    :param instance: A placed family instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+
+    :return: True or False, None if unreadable.
+    :rtype: bool or None
+    """
+
+    try:
+        return bool(instance.Mirrored)
+    except Exception:
+        return None
+
+
 def get_host_info(instance):
     """
     Returns what an instance is hosted on.
@@ -275,7 +296,7 @@ def get_nested_instance_ids(doc, built_in_category):
 
 def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
     """
-    Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name, host, placement type and unique id.
+    Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name, host, placement type, unique id and whether it is mirrored.
 
     ONE spatial reference per instance: identify_by 'room' reads get_Room(phase), 'space' reads get_Space(phase) (a services model that
     holds spaces and no rooms). Never both, the walk is the slow half of an export. An instance whose lookup raises is recorded with no
@@ -292,7 +313,7 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
 
     :raises ValueError: when identify_by is neither.
 
-    :return: Instance id (int) mapped to {'reference': int or None, 'category': str or None, 'family_name': str or None, 'host': dict or None, 'placement_type': str or None, 'unique_id': str or None}.
+    :return: Instance id (int) mapped to {'reference': int or None, 'category': str or None, 'family_name': str or None, 'host': dict or None, 'placement_type': str or None, 'unique_id': str or None, 'mirrored': bool or None}.
     :rtype: dict
     """
 
@@ -327,6 +348,7 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
                 "host": get_host_info(instance),
                 "placement_type": get_placement_type(instance),
                 "unique_id": get_unique_id(instance),
+                "mirrored": get_mirrored(instance),
             }
     return facts
 

@@ -20,24 +20,29 @@ Obsolete in Revit 2025 ...
 
 """
 Placing family instances inside a transaction the caller already holds: on a level (rotated), on the nearest wall, with the
-created phase set and the facing flipped to match a direction.
+created phase set, the facing flipped to match a direction, and an instance mirrored in place.
 
 The functions of :mod:`duHast.Revit.Family.family_instance_create` open a transaction per instance; these are for placing many
 instances in one.
 """
+
+import math
 
 from duHast.Revit.Common.element_id import get_el_id_int
 from duHast.Revit.Family.family_symbol_lookup import activate_symbol_without_transaction_wrapper
 
 from Autodesk.Revit.DB import (
     BuiltInParameter,
+    ElementId,
     ElementTransformUtils,
     FilteredElementCollector,
     Line,
+    Plane,
     Wall,
     XYZ,
 )
 from Autodesk.Revit.DB.Structure import StructuralType
+from System.Collections.Generic import List
 
 
 def get_nearest_wall_on_level(doc, level, point, reach):
@@ -160,6 +165,53 @@ def flip_facing_towards_without_transaction_wrapper(instance, direction_x, direc
     except Exception:
         pass
     return False
+
+
+def mirror_instance_without_transaction_wrapper(doc, instance):
+    """
+    Mirrors a point based instance in place: its location and the direction of its X axis in plan stay, its handedness
+    changes (FamilyInstance.Mirrored toggles). No copy is made.
+
+    For families which can not flip: placing and rotating can not reproduce a mirrored instance. Measured in Revit 2026 on
+    level based furniture, plumbing fixtures and wall finishes, which came back to the room, nested component positions and
+    room calculation point of the mirrored originals.
+
+    Needs to be called within an open transaction. Regenerates the document, before and after mirroring, to read the
+    instance's transform.
+
+    :param doc: Current Revit model document.
+    :type doc: Autodesk.Revit.DB.Document
+    :param instance: A point based family instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+
+    :raises ValueError: when the instance's mirrored state did not change.
+
+    :return: The same instance.
+    :rtype: Autodesk.Revit.DB.FamilyInstance
+    """
+
+    doc.Regenerate()
+    was_mirrored = instance.Mirrored
+    transform = instance.GetTransform()
+    x_before = transform.BasisX
+    # the vertical plane through the location which holds the X axis: its normal is the instance's Y axis
+    plane = Plane.CreateByNormalAndOrigin(transform.BasisY, instance.Location.Point)
+    ids = List[ElementId]()
+    ids.Add(instance.Id)
+    ElementTransformUtils.MirrorElements(doc, ids, plane, False)
+    doc.Regenerate()
+    if instance.Mirrored == was_mirrored:
+        raise ValueError("the instance could not be mirrored")
+
+    # Revit may report the mirrored X axis differently: turn it back to where it pointed
+    x_after = instance.GetTransform().BasisX
+    turn = math.atan2(x_before.Y, x_before.X) - math.atan2(x_after.Y, x_after.X)
+    if abs(turn) > 1e-6:
+        point = instance.Location.Point
+        axis = Line.CreateBound(point, XYZ(point.X, point.Y, point.Z + 1.0))
+        ElementTransformUtils.RotateElement(doc, instance.Id, axis, turn)
+        doc.Regenerate()
+    return instance
 
 
 def set_created_phase_without_transaction_wrapper(instance, phase):

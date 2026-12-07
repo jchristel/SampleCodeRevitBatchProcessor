@@ -14,6 +14,13 @@ the original's position to the millimetre, its X axis and its room.
 
 The positions are in Revit internal units (feet) in the document's project coordinates, as ``Level.ProjectElevation`` is; not
 ``Level.Elevation``, which is shared.
+
+**The placement calls take no level.** An instance made by them has an empty ``Level`` and ``Schedule Level`` and reads
+``Elevation from Level`` 0.0 while standing at its face's height, where one placed by hand has all three. Pass ``schedule_level``,
+or call :func:`set_schedule_level_without_transaction_wrapper`, to fill them in. Measured on a ceiling face (15 hand placed
+instances had a level, none made by API did): setting ``Schedule Level`` gave an elevation of 2700 mm on a 2700 mm ceiling and the
+level, without moving the instance. Setting ``Elevation from Level`` is refused (read only), moving or copying the instance
+changes nothing, and the overloads taking a host element put it at height 0, off the face.
 """
 
 #
@@ -30,6 +37,7 @@ from duHast.Revit.Common.element_id import get_el_id_int
 from duHast.Revit.Family.family_symbol_lookup import activate_symbol_without_transaction_wrapper
 
 from Autodesk.Revit.DB import (
+    BuiltInParameter,
     Ceiling,
     FilteredElementCollector,
     Floor,
@@ -176,7 +184,31 @@ def find_wall_side_face(doc, point, normal, reach):
     return best
 
 
-def place_instance_on_face_without_transaction_wrapper(doc, symbol, reference, point, direction):
+def set_schedule_level_without_transaction_wrapper(doc, instance, level):
+    """
+    Sets the schedule level of a face or line based instance, which also fills in its level and its elevation from it.
+
+    Needs to be called within an open transaction. The document is regenerated first.
+
+    :param doc: Current Revit model document.
+    :type doc: Autodesk.Revit.DB.Document
+    :param instance: The instance.
+    :type instance: Autodesk.Revit.DB.FamilyInstance
+    :param level: The level to give it.
+    :type level: Autodesk.Revit.DB.Level
+
+    :return: True when it was set, False when the instance has no such parameter or it is read only.
+    :rtype: bool
+    """
+
+    doc.Regenerate()
+    parameter = instance.get_Parameter(BuiltInParameter.INSTANCE_SCHEDULE_ONLY_LEVEL_PARAM)
+    if parameter is None or parameter.IsReadOnly:
+        return False
+    return parameter.Set(level.Id)
+
+
+def place_instance_on_face_without_transaction_wrapper(doc, symbol, reference, point, direction, schedule_level=None):
     """
     Places a work plane based family instance on a face or plane reference.
 
@@ -192,6 +224,8 @@ def place_instance_on_face_without_transaction_wrapper(doc, symbol, reference, p
     :type point: Autodesk.Revit.DB.XYZ
     :param direction: The way the family's X axis runs along the face; must not be parallel to the face's normal.
     :type direction: Autodesk.Revit.DB.XYZ
+    :param schedule_level: A level to give the instance, so its elevation from level is right; None leaves it without one.
+    :type schedule_level: Autodesk.Revit.DB.Level
 
     :raises ValueError: when the direction is parallel to the face's normal (Revit raises an ArgumentException naming 'multiple').
 
@@ -201,14 +235,17 @@ def place_instance_on_face_without_transaction_wrapper(doc, symbol, reference, p
 
     activate_symbol_without_transaction_wrapper(doc, symbol)
     try:
-        return doc.Create.NewFamilyInstance(reference, point, direction, symbol)
+        instance = doc.Create.NewFamilyInstance(reference, point, direction, symbol)
     except Exception as e:
         if "parallel to face normal" in str(e):
             raise ValueError("the reference direction is parallel to the face's normal")
         raise
+    if schedule_level is not None:
+        set_schedule_level_without_transaction_wrapper(doc, instance, schedule_level)
+    return instance
 
 
-def place_instance_on_level_plane_without_transaction_wrapper(doc, symbol, level, point, direction):
+def place_instance_on_level_plane_without_transaction_wrapper(doc, symbol, level, point, direction, schedule_level=None):
     """
     Places a work plane based family instance on a level's plane: the instance is hosted on the level.
 
@@ -224,9 +261,12 @@ def place_instance_on_level_plane_without_transaction_wrapper(doc, symbol, level
     :type point: Autodesk.Revit.DB.XYZ
     :param direction: The way the family's X axis runs along the plane (horizontal).
     :type direction: Autodesk.Revit.DB.XYZ
+    :param schedule_level: A level to give the instance (see the module's note); None leaves it without one.
+    :type schedule_level: Autodesk.Revit.DB.Level
 
     :return: The new instance.
     :rtype: Autodesk.Revit.DB.FamilyInstance
     """
 
-    return place_instance_on_face_without_transaction_wrapper(doc, symbol, level.GetPlaneReference(), point, direction)
+    return place_instance_on_face_without_transaction_wrapper(
+        doc, symbol, level.GetPlaneReference(), point, direction, schedule_level)

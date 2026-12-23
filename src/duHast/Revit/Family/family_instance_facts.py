@@ -323,7 +323,11 @@ def get_nested_instance_ids(doc, built_in_category):
     return nested
 
 
-def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
+# how many instances pass between two reports to a progress callback: often enough to move a bar, rarely enough to cost nothing
+PROGRESS_STEP = 25
+
+
+def get_item_facts(doc, phase, built_in_categories, identify_by="room", progress_callback=None):
     """
     Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name, host, placement type, unique id and whether it is mirrored.
 
@@ -339,6 +343,8 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
     :type built_in_categories: list of Autodesk.Revit.DB.BuiltInCategory
     :param identify_by: 'room' or 'space'.
     :type identify_by: str
+    :param progress_callback: Optional. Told how far the walk is, so a window can show it: its update(count, total, message=None) is called as the walk reaches every PROGRESS_STEP-th instance and the last one. It is not asked whether to cancel: facts for half the model would read as the whole.
+    :type progress_callback: duHast.UI.Objects.ProgressBase.ProgressBase or None
 
     :raises ValueError: when identify_by is neither.
 
@@ -350,35 +356,42 @@ def get_item_facts(doc, phase, built_in_categories, identify_by="room"):
         raise ValueError("identify_by must be 'room' or 'space', got {!r}".format(identify_by))
     property_name = "Room" if identify_by == "room" else "Space"
 
-    facts = {}
+    # the instances are listed first, so the total is known before the slow part (the room lookup) starts
+    instances = []
     for category in built_in_categories:
         collector = FilteredElementCollector(doc).OfClass(FamilyInstance).WherePasses(ElementCategoryFilter(category))
-        for instance in collector:
-            try:
-                item_id = get_el_id_int(instance.Id)
-            except Exception:
-                continue
+        instances.extend(collector)
+    total = len(instances)
 
-            try:
-                reference = get_room_or_space_id(instance, phase, property_name)
-            except Exception:
-                reference = None
+    facts = {}
+    for count, instance in enumerate(instances, 1):
+        if progress_callback is not None and (count % PROGRESS_STEP == 0 or count == total):
+            progress_callback.update(count, total)
+        try:
+            item_id = get_el_id_int(instance.Id)
+        except Exception:
+            continue
 
-            try:
-                own = getattr(instance, "Category", None)
-                category_name = own.Name if own is not None else None
-            except Exception:
-                category_name = None
+        try:
+            reference = get_room_or_space_id(instance, phase, property_name)
+        except Exception:
+            reference = None
 
-            facts[item_id] = {
-                "reference": reference,
-                "category": category_name,
-                "family_name": get_family_name(instance),
-                "host": get_host_info(instance),
-                "placement_type": get_placement_type(instance),
-                "unique_id": get_unique_id(instance),
-                "mirrored": get_mirrored(instance),
-            }
+        try:
+            own = getattr(instance, "Category", None)
+            category_name = own.Name if own is not None else None
+        except Exception:
+            category_name = None
+
+        facts[item_id] = {
+            "reference": reference,
+            "category": category_name,
+            "family_name": get_family_name(instance),
+            "host": get_host_info(instance),
+            "placement_type": get_placement_type(instance),
+            "unique_id": get_unique_id(instance),
+            "mirrored": get_mirrored(instance),
+        }
     return facts
 
 

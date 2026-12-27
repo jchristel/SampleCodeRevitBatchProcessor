@@ -1,0 +1,19 @@
+{
+  "title": "Prepare models for issue",
+  "description": "Strips sheets and views and saves into the issue folder.",
+  "scripts": [
+    "files_out/ModifyFilesOut_StepOne.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  },
+  "after": [
+    "files_out/Post_StepOne_FilesOut.py"
+  ]
+}

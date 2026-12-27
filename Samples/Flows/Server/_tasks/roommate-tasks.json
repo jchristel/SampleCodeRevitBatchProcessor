@@ -1,0 +1,16 @@
+{
+  "title": "RoomMate tasks",
+  "description": "Runs a model's queued RoomMate tasks. Needs the RoomMate pyRevit extension. Saves or syncs.",
+  "scripts": [
+    "roommate_tasks/ModifyRoomMateTasks.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  }
+}

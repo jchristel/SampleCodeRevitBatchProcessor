@@ -1,0 +1,19 @@
+{
+  "title": "Process received files",
+  "description": "Saves received models under project names, then files them. Run on the received files.",
+  "scripts": [
+    "files_in/ModifyRevitFileSaveAs.py"
+  ],
+  "uses_files": "received",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  },
+  "after": [
+    "files_in/Post_FilesIn.py"
+  ]
+}

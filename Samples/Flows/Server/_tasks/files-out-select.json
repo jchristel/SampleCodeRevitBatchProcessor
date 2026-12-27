@@ -1,0 +1,8 @@
+{
+  "title": "Select issued models",
+  "description": "The models in today's issue folder. Put it before Export issued models.",
+  "scripts": [
+    "files_out/select_issued.py"
+  ],
+  "provides_files": "issued"
+}

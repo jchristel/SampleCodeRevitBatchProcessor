@@ -1,0 +1,8 @@
+{
+  "title": "Make the issue folder",
+  "description": "Today's folder for issued models. Put it before Prepare models for issue.",
+  "scripts": [
+    "files_out/prepare.py"
+  ],
+  "provides_files": "prepared"
+}

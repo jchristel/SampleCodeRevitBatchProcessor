@@ -1,0 +1,21 @@
+{
+  "title": "Daily model maintenance",
+  "description": "Clean up, reports and family reloads, then the combined reports. Syncs the model.",
+  "scripts": [
+    "daily_maintenance/ModifyDailyModelMaintenance.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  },
+  "instances": 3,
+  "after": [
+    "daily_maintenance/Post_DailyModelMaintenance.py",
+    "daily_maintenance/Post_DailyModelMaintenance_cleanUp.py"
+  ]
+}

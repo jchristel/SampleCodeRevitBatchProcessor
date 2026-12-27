@@ -21,3 +21,22 @@ goes in a folder named after it, e.g. `export/2027/export_nwc_ifc.py`.
 
 The server needs duHast's `src` folder in its settings (`libraries`), and IronPython for
 `Post_FamilyData.py` and `select_families.py`.
+
+## All sample flows as blocks
+
+| Folder | From | Blocks |
+|---|---|---|
+| `chain` | The Chain, steps 01 to 02 | select / rename / reload gathering blocks and five change blocks; chain `the-chain` |
+| `models` | the single `Modify*.py`, `POST_AutoFiling.py`, `Post_CombineReports.py` | one block each |
+| `add_revision`, `model_milestone`, `roommate_tasks`, `files_in` | the `Modify_*` flows | one block each |
+| `files_out` | `Modify_FilesOut` | four blocks; chain `files-out` |
+| `daily_maintenance` | `Modify_DailyModelMaintenance` | daily maintenance, family types |
+
+Folders come from the project: each block's script or `settings.py` names the values it reads,
+with defaults relative to the project's root. Rule lists (which sheets to delete, which
+worksets) go into the project's `_Settings` folder; copy the examples in `_examples/_Settings`.
+
+Not yet run against Revit: only the family report blocks have been. The others need a licensed
+Revit to save or sync. Try them on copies of models first. Not carried over: the old
+launchers' log and worksharing monitor marker files, the Chain's follow-up reports between
+steps (run `family-report` again instead), and deleting input files after use.

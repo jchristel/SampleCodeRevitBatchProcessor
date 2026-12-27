@@ -1,4 +1,6 @@
 {
+  "title": "Family report",
+  "description": "Reports the data of every family: categories, parameters, types, warnings and missing nested families.",
   "uses_files": "families",
   "scripts": ["family_report/ReportFamilyData.py"],
   "after": ["family_report/Post_FamilyData.py"],

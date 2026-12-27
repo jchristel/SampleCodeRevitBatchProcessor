@@ -2,5 +2,6 @@
   "uses_files": "families",
   "scripts": ["family_report/ReportFamilyData.py"],
   "after": ["family_report/Post_FamilyData.py"],
+  "instances": 4,
   "timeouts": { "per_file_s": 900, "after_s": 900 }
 }

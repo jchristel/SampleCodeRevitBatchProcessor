@@ -187,7 +187,7 @@ def create_directory(root, folder_name):
     :type root: str
     :param folder_name: New folder name.
     :type folder_name: str
-    :return: True if folder is created, otherwise False
+    :return: True if the folder is created or already exists, otherwise False
     :rtype: bool
     """
 
@@ -195,10 +195,10 @@ def create_directory(root, folder_name):
     flag = True
     try:
         os.mkdir(dir_name)
-    except Exception as e:
-        # just in case the folder does exist (created by another instance at almost the same time)
-        if "[Errno 17]" not in str(e):
-            flag = False
+    except Exception:
+        # an existing folder is fine: from an earlier run, or created by another instance at
+        # almost the same time. The error for that differs between Python versions.
+        flag = path.isdir(dir_name)
     return flag
 
 

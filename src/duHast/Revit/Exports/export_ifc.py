@@ -380,9 +380,9 @@ def ifc_get_third_party_export_config_by_model(doc, ifc_version, ifc_settings=No
     else:
         # this is a non supported revit version!
         raise ValueError(
-            "Revit version "
-            + revit_version
-            + " is currently not supported by IFC exporter!"
+            "Revit version {} is currently not supported by IFC exporter!".format(
+                revit_version
+            )
         )
     return ifc_config
 
@@ -429,8 +429,8 @@ def ifc_get_third_party_export_config_by_view(doc, ifc_version, ifc_settings=Non
     else:
         # this is a non supported revit version!
         raise ValueError(
-            "Revit version "
-            + revit_version
-            + " is currently not supported by IFC exporter!"
+            "Revit version {} is currently not supported by IFC exporter!".format(
+                revit_version
+            )
         )
     return ifc_config

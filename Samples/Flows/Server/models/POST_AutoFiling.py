@@ -90,7 +90,7 @@ clr.ImportExtensions(System.Linq)
 import rbp  # the task server's project and run
 from config import load, folder  # noqa
 
-DEBUG = False
+DEBUG = True
 
 # Add batch processor scripting references
 if not DEBUG:

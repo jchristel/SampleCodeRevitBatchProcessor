@@ -1,0 +1,15 @@
+{
+  "title": "Save a milestone copy",
+  "description": "Saves a copy into a dated folder. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyModelMilestone.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

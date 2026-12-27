@@ -1,0 +1,15 @@
+{
+  "title": "Add shared parameters",
+  "description": "Binds the parameters listed in _Settings/shared_parameters.py. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyAddSharedParas.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

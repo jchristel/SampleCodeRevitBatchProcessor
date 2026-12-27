@@ -1,0 +1,15 @@
+{
+  "title": "Reload links",
+  "description": "Reloads Revit and CAD links from the link folders. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyModelReloadLinks.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

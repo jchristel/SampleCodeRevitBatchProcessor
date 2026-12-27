@@ -1,0 +1,8 @@
+{
+  "tasks": [
+    "files-out-prepare",
+    "files-out-clean",
+    "files-out-select",
+    "files-out-export"
+  ]
+}

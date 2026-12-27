@@ -1,0 +1,17 @@
+{
+  "title": "Reload changed families",
+  "description": "Reloads changed nested families, one at a time in nesting order. Put Select families to reload before it.",
+  "uses_files": "families",
+  "scripts": [
+    "chain/ModifyLibraryFamilyReload.py",
+    "chain/copy_back_one.py"
+  ],
+  "after": [
+    "chain/copy_back.py"
+  ],
+  "instances": 1,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "title": "Select families for sub categories",
+  "description": "Families needing a sub category change, from the last family report and the directives.",
+  "provides_files": "families",
+  "scripts": [
+    "chain/select_sub_category.py"
+  ],
+  "needs_output_of": [
+    "family-report"
+  ]
+}

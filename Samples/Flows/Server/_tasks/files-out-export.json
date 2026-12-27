@@ -1,0 +1,19 @@
+{
+  "title": "Export issued models",
+  "description": "IFC and NWC exports and issue meta data.",
+  "scripts": [
+    "files_out/ModifyFilesOut_StepTwo.py"
+  ],
+  "uses_files": "issued",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  },
+  "after": [
+    "files_out/Post_FilesOut.py"
+  ]
+}

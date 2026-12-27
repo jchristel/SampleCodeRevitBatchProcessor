@@ -1,0 +1,16 @@
+{
+  "title": "Rename nested families",
+  "description": "Renames loaded families in their hosts. Put Rename family files before it.",
+  "uses_files": "families",
+  "scripts": [
+    "chain/ModifyLibraryRenameFamily.py"
+  ],
+  "after": [
+    "chain/copy_back.py"
+  ],
+  "instances": 4,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

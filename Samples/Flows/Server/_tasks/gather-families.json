@@ -1,0 +1,25 @@
+{
+  "title": "Gather families",
+  "description": "Lists the .rfa files of a folder. Later steps which work on families take this list.",
+  "provides_files": "families",
+  "settings": [
+    {
+      "name": "gather_folder",
+      "label": "Folder",
+      "default": "the project's root"
+    },
+    {
+      "name": "gather_subfolders",
+      "label": "Subfolders",
+      "default": "yes"
+    },
+    {
+      "name": "gather_name_contains",
+      "label": "Name contains",
+      "default": "anything"
+    }
+  ],
+  "scripts": [
+    "gather_files/gather_files.py"
+  ]
+}

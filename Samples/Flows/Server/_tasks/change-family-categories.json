@@ -1,0 +1,16 @@
+{
+  "title": "Change family categories",
+  "description": "Category changes from the directives in the input folder.",
+  "uses_files": "families",
+  "scripts": [
+    "chain/ModifyChangeFamilyCategory.py"
+  ],
+  "after": [
+    "chain/copy_back.py"
+  ],
+  "instances": 4,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

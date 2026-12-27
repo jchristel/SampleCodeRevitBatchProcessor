@@ -1,0 +1,8 @@
+{
+  "title": "Combine link reports",
+  "description": "Combines today's CAD and Revit link reports of the reports folder. No Revit.",
+  "scripts": [
+    "models/Post_CombineReports.py"
+  ],
+  "provides_files": "reports"
+}

@@ -1,0 +1,17 @@
+{
+  "tasks": [
+    "family-report",
+    "save-missing-families",
+    "select-families",
+    "modify-family-defaults",
+    "rename-family-files",
+    "rename-families",
+    "select-families",
+    "change-family-categories",
+    "select-sub-category-families",
+    "change-family-sub-categories",
+    "family-report",
+    "select-reload-families",
+    "reload-families"
+  ]
+}

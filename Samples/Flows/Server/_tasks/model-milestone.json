@@ -1,0 +1,16 @@
+{
+  "title": "Model milestone",
+  "description": "Saves a dated milestone copy of each model.",
+  "scripts": [
+    "model_milestone/ModifyModelMilestone.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  }
+}

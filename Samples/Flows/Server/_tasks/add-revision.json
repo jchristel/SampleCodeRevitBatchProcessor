@@ -1,0 +1,16 @@
+{
+  "title": "Add a revision",
+  "description": "Adds a revision to the sheets. Syncs the model.",
+  "scripts": [
+    "add_revision/ModifyRevision.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  }
+}

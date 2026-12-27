@@ -55,7 +55,11 @@ class IFamilyDataStorageUsedBy(base.Base):
         else:
             raise ValueError("family_name must be a string")
 
-        if isinstance(element_id, int):
+        # ElementId.Value is a .NET Int64 (Revit 2024 and later), which IronPython 2.7
+        # does not treat as an int
+        if type(element_id).__name__ in ("Int64", "long"):
+            self.element_id = int(element_id)
+        elif isinstance(element_id, int):
             self.element_id = element_id
         else:
             raise ValueError(

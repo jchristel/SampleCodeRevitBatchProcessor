@@ -5,9 +5,14 @@ The script library of the task server in Revit Batch Processor (`server/`). Revi
 | Folder | Holds |
 |---|---|
 | `_tasks` | Task templates: which scripts, on which of a project's file sets |
+| `_chains` | Tasks run in order on a project |
 | `_examples` | An example project file. Real project files belong outside this public repository |
 | `export` | NWC and IFC export |
 | `family_report` | Family data report, from `TheChain/_00_ReportFamilyData` |
+| `save_missing_families` | Saves out the nested families the report found missing, from `TheChain/_00_X_SavingMissingFamilies` |
+
+The `family-library` chain runs the report and then saves the missing families. Its second step
+reads the first one's output with `rbp.output_of("family-report")`.
 
 Scripts hold no paths. They get them from the server with `import rbp`, and write into
 `rbp.output_folder`, which is new for every run. A version of a script for one Revit release

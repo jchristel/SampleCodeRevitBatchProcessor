@@ -1,0 +1,14 @@
+{
+  "uses_files": "missing_hosts",
+  "scripts": [
+    "save_missing_families/SaveOutMissingFamilies.py"
+  ],
+  "after": [
+    "save_missing_families/Post_SaveOutMissingData.py"
+  ],
+  "instances": 4,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

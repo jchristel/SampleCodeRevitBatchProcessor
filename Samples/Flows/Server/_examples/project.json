@@ -3,8 +3,10 @@
   "root": "D:\\Projects\\Example",
   "files": {
     "models": { "list": ["01_Revit\\Architecture.rvt"] },
-    "families": { "script": "family_report/select_families.py" }
+    "families": { "script": "family_report/select_families.py" },
+    "missing_hosts": { "script": "save_missing_families/select_hosts.py" }
   },
   "values": { "nwc_view_prefix": "NWCS", "family_folder": "Library" },
-  "tasks": ["export-nwc", "family-report"]
+  "tasks": ["export-nwc", "family-report", "save-missing-families"],
+  "chains": ["family-library"]
 }

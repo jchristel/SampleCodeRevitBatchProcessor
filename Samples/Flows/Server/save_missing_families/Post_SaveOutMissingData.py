@@ -25,3 +25,8 @@ if files:
     )
     if not written.status:
         raise Exception("Failed to list the saved families: " + written.message)
+# duHast does not say if saving failed, and every host here has families to save
+if not files:
+    raise Exception(
+        "No family was saved out. A Revit viewer cannot save files; this step needs a licence."
+    )

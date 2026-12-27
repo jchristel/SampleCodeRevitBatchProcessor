@@ -1,0 +1,10 @@
+{
+  "revit_version": 2026,
+  "root": "D:\\Projects\\Example",
+  "files": {
+    "models": { "list": ["01_Revit\\Architecture.rvt"] },
+    "families": { "script": "family_report/select_families.py" }
+  },
+  "values": { "nwc_view_prefix": "NWCS", "family_folder": "Library" },
+  "tasks": ["export-nwc", "family-report"]
+}

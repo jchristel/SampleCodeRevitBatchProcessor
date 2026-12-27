@@ -1,0 +1,15 @@
+{
+  "title": "Put links on worksets",
+  "description": "By the list in _Settings/link_worksets.py. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyRevitLinksWorksetByList.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

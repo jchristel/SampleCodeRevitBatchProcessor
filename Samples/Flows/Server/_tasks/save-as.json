@@ -1,0 +1,15 @@
+{
+  "title": "Save as new name",
+  "description": "Saves under the names in _Settings/save_as_names.py. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyRevitFileSaveAs.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

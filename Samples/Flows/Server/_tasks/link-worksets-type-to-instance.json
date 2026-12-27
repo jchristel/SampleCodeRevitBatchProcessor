@@ -1,0 +1,15 @@
+{
+  "title": "Link instance workset from type",
+  "description": "Puts each link instance on its type's workset. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyRevitLinksWorksetTypeToInstance.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

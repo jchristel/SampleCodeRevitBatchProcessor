@@ -1,0 +1,15 @@
+{
+  "title": "Delete sheets and views",
+  "description": "By the rules in _Settings/sheet_and_view_rules.py. Saves or syncs the model.",
+  "scripts": [
+    "models/ModifyDeleteSheetsAndViews.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "mode": "create_new_local",
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600
+  }
+}

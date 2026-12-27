@@ -1,4 +1,6 @@
 {
+  "title": "Export NWC and IFC",
+  "description": "Exports 3D views to IFC and NWC, and the model to NWC.",
   "uses_files": "models",
   "scripts": ["export/export_nwc_ifc.py"],
   "open": { "worksets": "open_all" }

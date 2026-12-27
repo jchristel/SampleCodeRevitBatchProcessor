@@ -1,0 +1,5 @@
+{
+  "uses_files": "models",
+  "scripts": ["export/export_nwc_ifc.py"],
+  "open": { "worksets": "open_all" }
+}

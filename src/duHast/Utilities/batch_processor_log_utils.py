@@ -49,13 +49,12 @@ Helper functions to process Revit BatchProcessor log files.
 #   - delete process id pointer file
 #   - show user processing results (only when something went wrong(?))
 
-import clr
-import System
-
+import io
 import glob
 import time
 import os
 import json
+import re
 
 # custom result class from common library
 from duHast.Utilities.Objects import result as res
@@ -179,15 +178,13 @@ def get_current_session_ids(folder_path, delete_marker_files=True):
     :rtype: [str]
     """
     ids = []
-    file_list = glob.glob(folder_path + "\\*" + ".txt")
+    file_list = glob.glob(os.path.join(folder_path, "*.txt"))
     # delete marker files if required
-    if delete_marker_files == True:
-        for fd in file_list:
-            fileIO.file_delete(fd)
+    if delete_marker_files:
         result_delete = True
         for fd in file_list:
             if debug_mode_ == False:
-                result_delete = result_delete & fileIO.file_delete(fd)
+                result_delete = fileIO.file_delete(fd) and result_delete
         if not result_delete:
             output("Failed to delete a marker file!")
     for f in file_list:
@@ -211,7 +208,7 @@ def get_log_files(list_of_session_ids):
     # save the current file in epoch
     time_now = time.time()
     file_list = glob.glob(
-        os.path.join(os.getenv("LOCALAPPDATA"), "BatchRvt") + "\\*" + ".log"
+        os.path.join(os.getenv("LOCALAPPDATA"), "BatchRvt", "*.log")
     )
     log_files = []
     if len(file_list) > 0:
@@ -235,26 +232,22 @@ def get_log_files(list_of_session_ids):
 
 def get_session_id_from_log_file(file_path):
     """
-    Reads the first two rows of a log file to get the session Id used.
+    Gets the session id from the second line of a json formatted batch processor log file.
 
-    :param file_path: Fully qualified file path to log file
+    :param file_path: Fully qualified file path of the log file.
     :type file_path: str
 
-    :return: The session id, or if not not a log file: an empty string.
+    :return: The session id, or an empty string if the log is too short or damaged to hold one.
     :rtype: str
     """
 
-    row_counter = 0
-    retrieved_id = ""
-    for line in open(file_path, "r"):
-        # read row 2 only
-        if row_counter == 1:
-            data = json.loads(line)
-            message = get_message_from_json(data)
-            retrieved_id = get_id_from_row(message)
-            break
-        row_counter += 1
-    return retrieved_id
+    records = read_log_file(file_path)
+    if len(records) < 2:
+        return ""
+    try:
+        return get_id_from_row(get_message_from_json(records[1]))
+    except ValueError:
+        return ""
 
 
 def get_id_from_row(row):
@@ -320,55 +313,238 @@ def get_message_from_json(data):
     return outer_message["message"]
 
 
+# ------------------------------------------- log sections -----------------------------
+# The same rules as the task server's console (RevitBatchProcessor, server/web/logview.js);
+# change them together.
+
+# "15:43:20 : " from the console, "18/05/2021 15:57:53 : " from a plain text log
+_TIME = re.compile(r"^(?:\d\d/\d\d/\d{4} )?\d\d:\d\d:\d\d : ")
+_TASK_PREFIX = re.compile(r"^\t- ?")
+_PROCESSING = re.compile(r"^Processing file \(\d+ of \d+\): (.*)$")
+_EXITED = re.compile(r"Revit process \(PID: \d+\) has exited!|WARNING: Timed-out")
+
+ERROR_PATTERNS = [
+    re.compile(pattern)
+    for pattern in [
+        r"(^|- )ERROR:",
+        r"Script Exception:",
+        r"Exception: \[",
+        r"\.NET exception:",
+        r"Traceback \(most recent call last\)",
+        r"An unrecoverable error has occurred",
+        r"WARNING: Timed-out",
+        r"\[ REVIT ERROR MESSAGE \]",
+        r":: \[False\]\s*$",
+    ]
+]
+
+WARNING_PATTERNS = [
+    re.compile(pattern)
+    for pattern in [r"WARNING:", r"busy or unresponsive", r"Revit dialog box detected!"]
+]
+
+
+def _read_lines(file_path):
+    """
+    The non empty-ended lines of a file, whatever state it is in.
+    """
+
+    with io.open(file_path, "r", encoding="utf-8-sig", errors="replace") as source:
+        text = source.read()
+    lines = text.split("\n")
+    if lines and lines[-1] == "":
+        lines.pop()
+    return [line.rstrip("\r") for line in lines]
+
+
+def _as_text(line):
+    """
+    The message of a line of a json formatted log, the line itself of a text log, or None
+    for a damaged json line.
+    """
+
+    if not line.startswith("{"):
+        return line
+    try:
+        return json.loads(line)["message"]["message"]
+    except (ValueError, KeyError, TypeError):
+        return None
+
+
+def _section_lines(section):
+    """
+    All lines of a section, those of the sections inside it included.
+    """
+
+    for item in section["items"]:
+        if "items" in item:
+            for line in _section_lines(item):
+                yield line
+        else:
+            yield item
+
+
+def get_log_sections(log_lines, complete=True):
+    """
+    Splits a log into sections: start up, one per processed file (with the scripts and
+    dialog boxes inside it) and shut down. Works on logs which are cut off.
+
+    :param log_lines: The lines of the log, as text or json formatted.
+    :type log_lines: list of str
+    :param complete: False if the log is still being written.
+    :type complete: bool, optional
+
+    :return: Sections, each a dictionary with the keys kind ('startup', 'processing',
+        'script', 'dialog' or 'shutdown'), title, file (processing sections only), broken
+        (why it never finished, or None) and items (lines and sections). A line is a
+        dictionary with the keys text and level ('error', 'warning' or '').
+    :rtype: list of dict
+    """
+
+    root = {"kind": None, "items": []}
+    stack = [root]
+    closed = [None]
+    state = {"processed": False, "traceback": False}
+
+    def start(kind, title, file_name=None):
+        section = {"kind": kind, "title": title, "items": [], "broken": None}
+        if kind == "processing":
+            section["file"] = file_name
+        stack[-1]["items"].append(section)
+        stack.append(section)
+
+    def close_to(depth):
+        while len(stack) - 1 > depth:
+            closed[0] = stack.pop()
+
+    def end(kind):
+        for index in range(len(stack) - 1, 0, -1):
+            if stack[index]["kind"] == kind:
+                close_to(index - 1)
+                return
+
+    def broken(reason):
+        if closed[0] is not None:
+            closed[0]["broken"] = reason
+
+    def in_processing():
+        return len(stack) > 1 and stack[1]["kind"] == "processing"
+
+    def level_of(message, body):
+        if state["traceback"]:
+            # the indented frames, then the line naming the error
+            if not body[:1].isspace():
+                state["traceback"] = False
+            return "error"
+        if "Traceback (most recent call last)" in message:
+            state["traceback"] = True
+        if any(pattern.search(message) for pattern in ERROR_PATTERNS):
+            return "error"
+        if any(pattern.search(message) for pattern in WARNING_PATTERNS):
+            return "warning"
+        return ""
+
+    for raw in log_lines:
+        raw = _as_text(raw)
+        if raw is None:
+            continue
+        message = _TIME.sub("", raw)
+        task = _TASK_PREFIX.match(message) is not None
+        body = _TASK_PREFIX.sub("", message)
+        processing = _PROCESSING.match(body) if task else None
+        level = level_of(message, body)
+        finished = False
+
+        if stack[-1]["kind"] == "dialog" and task:
+            end("dialog")
+
+        if processing or (
+            task and not state["processed"] and body == "Task script operation started."
+        ):
+            close_to(0)
+            if processing:
+                path = processing.group(1).strip()
+                name = re.split(r"[\\/]", path)[-1]
+                start("processing", "Processing " + name, path)
+            else:
+                start("processing", "Processing")
+            state["processed"] = True
+        elif in_processing() and _EXITED.search(message):
+            close_to(0)
+            broken("Revit stopped before the script finished")
+            start("shutdown", "Shut down")
+            level = "error"
+        elif len(stack) == 1:
+            if state["processed"]:
+                start("shutdown", "Shut down")
+            else:
+                start("startup", "Start up")
+
+        if body == "Revit dialog box detected!":
+            end("dialog")
+            start("dialog", "Dialog box")
+        elif body.strip().startswith("Dialog box title: ") and any(
+            s["kind"] == "dialog" for s in stack[1:]
+        ):
+            title = body.strip()[18:].strip("'")
+            for section in reversed(stack):
+                if section["kind"] == "dialog":
+                    section["title"] = "Dialog box: " + title
+                    break
+        elif task and body.startswith("Running script: "):
+            end("script")
+            if in_processing():
+                start("script", "Script " + re.split(r"[\\/]", body[16:].strip())[-1])
+        elif task and re.match(r"(Task script operation completed|Closed |Closing )", body):
+            end("script")
+        elif task and body == "Operation completed." and in_processing():
+            end("script")
+            finished = True
+
+        stack[-1]["items"].append({"text": raw, "level": level})
+        if body == "...sent.":
+            end("dialog")
+        if finished:
+            close_to(0)
+
+    if complete and in_processing():
+        close_to(0)
+        broken("the log ends before this finished")
+    return root["items"]
+
+
 def process_log_file(file_path, custom_exception_messages=None):
     """
-    Process revit batch processor session log file.
+    Processes a batch processor log file:
 
-    - find Revit files processed:
-    - check whether an exception occurred when processing any of the above files.
+    - find Revit files processed
+    - check for each whether processing finished, and without an exception message
 
-    :param file_path: Fully qualified file path to json formatted log file
+    :param file_path: Fully qualified file path of the log file.
     :type file_path: str
-    :param custom_exception_messages: Messages which, when found in the log of a processed file, mark its processing as failed, in addition to EXCEPTION_MESSAGES. Defaults to None.
-    :type custom_exception_messages: [str], optional
+    :param custom_exception_messages: Further messages which mark a file as failed.
+    :type custom_exception_messages: list of str, optional
 
-    :return: returns list of arrays in format:
-        [[processed Revit file name, status of processing (true or false), message]]
-    :rtype: [[str]]
+    :return: A list of [file name, status, message].
+    :rtype: list
     """
 
     files_process_status = []
-    # get all files processed
     try:
         files_processed = get_files_processed(file_path)
-        # check whether any file not founds came back
-        try:
-            files_not_found = get_files_not_found(files_processed)
+        files_not_found = get_files_not_found(files_processed)
+        for file_to_check in filter_files_not_found(files_processed, files_not_found):
             try:
-                # filter files_processed by files not found
-                files_to_check = filter_files_not_found(
-                    files_processed, files_not_found
+                status, message = get_process_status(
+                    file_to_check, file_path, custom_exception_messages
                 )
-                # check for exceptions during file processing
-                for file_to_check in files_to_check:
-                    try:
-                        status, message = get_process_status(
-                            file_to_check, file_path, custom_exception_messages
-                        )
-                    except Exception as e:
-                        output("GetProcessStatus: " + str(e))
-                    dummy = [file_to_check, status, message]
-                    files_process_status.append(dummy)
-                # add files not found
-                for f in files_not_found:
-                    dummy = [f[0], False, ["File not found"]]
-                    files_process_status.append(dummy)
             except Exception as e:
-                output("FileToCheck: " + str(e))
-        except Exception as e:
-            output("GetFilesNotFound: " + str(e))
+                status, message = False, "Failed to read the log: {}".format(e)
+            files_process_status.append([file_to_check, status, message])
+        for f in files_not_found:
+            files_process_status.append([f[0], False, ["File not found"]])
     except Exception as e:
-        output("GetFilesProcessed: " + str(e))
+        output("process_log_file: " + str(e))
     return files_process_status
 
 
@@ -392,95 +568,62 @@ def filter_files_not_found(files_processed, files_not_found):
 
 def get_process_status(file_to_check, log_file_path, custom_exception_messages=None):
     """
-    Reads a log file and checks whether any exception occurred when processing a specific revit file.
+    Checks the log section(s) of a file. A file fails if there is an exception message,
+    or if the log ends, or Revit stops, before processing of the file finished.
 
-    :param file_to_check: Fully qualified file path of Revit file which was processed
+    :param file_to_check: The file name as listed in the log.
     :type file_to_check: str
-    :param log_file_path: The fully qualified batch processor session log file path.
+    :param log_file_path: Fully qualified file path of the log file.
     :type log_file_path: str
-    :param custom_exception_messages: Messages which, when found in the log, mark the processing as failed, in addition to EXCEPTION_MESSAGES. Defaults to None.
-    :type custom_exception_messages: [str], optional
+    :param custom_exception_messages: Further messages which mark a file as failed.
+    :type custom_exception_messages: list of str, optional
 
-    :return: A process status and a message.
-
-        - process status: True if no exception occurred during revit file processing, otherwise false
-        - message: the exception message recorded in the log file.
-
-    :rtype: bool, str
+    :return: process status and message
+    :rtype: bool, str or list of str
     """
 
-    # messages which mark the processing as failed
     exception_messages = list(EXCEPTION_MESSAGES)
     if custom_exception_messages:
         exception_messages.extend(custom_exception_messages)
 
-    message = ["Found no match in log file"]
-    # flag indicating whether we managed to retrieve processing data for a file
-    found_match = False
-    json_data = read_log_file(log_file_path)
-    # get data block showing how each file was processed
-    unformatted_revit_file_process_messages = get_log_blocks(
-        json_data,
-        "\t- Processing file (",
-        ["\t- Task script operation completed.", "\t- Operation aborted."],
-        True,
-    )
-    process_status = True
-    # loop over messages in this block and check for time out, and exception messages
-    for message_block in unformatted_revit_file_process_messages:
-        # check if right file the file name
-        # todo
-        file_name = get_file_name_from_data_block(message_block)
-        if file_name == file_to_check:
-            output(
-                "file to check: "
-                + str(file_to_check + "     file found: " + file_name)
-                + "    is match "
-                + str(file_name == file_to_check)
-            )
-            found_match = True
-            # flag to show whether logs show any issues
-            found_problem = False
-            for m in message_block:
-                output(m)
-                # check for exceptions
-                for exception_message in exception_messages:
-                    if exception_message in m:
-                        process_status = False
-                        found_problem = True
-                        message = [m.strip()]
-                        break
-            if found_problem == False:
-                message = "[ok]"
-                process_status = True
-    # check if a match for given file was found in log data
-    if found_match == False:
-        process_status = False
-        message = "[Failed to retrieve processing data for file.]"
-    return process_status, message
+    found = None
+    for section in get_log_sections(_read_lines(log_file_path)):
+        if section["kind"] != "processing" or section["file"] != file_to_check:
+            continue
+        found = (True, "[ok]")
+        for line in _section_lines(section):
+            # exception messages are written the way the json log holds them
+            message = _TIME.sub("", line["text"])
+            if any(m in message for m in exception_messages):
+                return False, [message.strip()]
+        if section["broken"]:
+            return False, ["Processing did not complete: " + section["broken"]]
+    if found is None:
+        return False, "[Failed to retrieve processing data for file.]"
+    return found
 
 
 def get_file_name_from_data_block(message_block):
     """
-    Extracts the file name from a process message block.
+    Gets the file name from the messages of one processed file.
 
-    :param message_block: list of json formatted rows representing all messages received during file process
-    :type message_block: [str]
+    :param message_block: The messages, starting with '- Processing file (x of y): '.
+    :type message_block: list of str
 
-    :return: The fully qualified file path of the file processed
+    :return: The file path, or for a cloud model 'Model ID: <guid>'. None if not found.
     :rtype: str
     """
 
-    # check if this is a cloud model
-    if "CLOUD MODEL" in message_block[0]:
-        # ['\t- Processing file (1 of 1): CLOUD MODEL', '\t- ', '\t- \tProject ID: GUID', '\t- \tModel ID: GUID',...]
-        message_starter = "\t- \t"
-        file_name = message_block[3].Trim()[len(message_starter) - 1 :]
-    else:
-        # ["\t- Processing file (x of y): file path"}},...]
-        message_starter = "\t- Processing file (x of y): "
-        file_name = message_block[0].Trim()[len(message_starter) - 1 :]
-    return file_name
+    match = _PROCESSING.match(_TASK_PREFIX.sub("", message_block[0]))
+    if match is None:
+        return None
+    name = match.group(1).strip()
+    if name != "CLOUD MODEL":
+        return name
+    for message in message_block:
+        if "Model ID:" in message:
+            return message[message.index("Model ID:") :].strip()
+    return None
 
 
 def get_files_processed(file_path):
@@ -534,6 +677,8 @@ def get_files_processed(file_path):
             ):
                 # check whether cloud model or file server model
                 if "CLOUD MODEL" in unformatted_revit_file_process_messages[x + 1]:
+                    if x + 3 >= len(unformatted_revit_file_process_messages):
+                        break
                     # get file data from next two rows
                     # substitute file name with file GUID, fake the status always exists
                     dummy = [
@@ -541,6 +686,8 @@ def get_files_processed(file_path):
                         "File exists: YES",
                     ]
                 else:
+                    if x + 2 >= len(unformatted_revit_file_process_messages):
+                        break
                     # get file data from next two rows
                     dummy = [
                         unformatted_revit_file_process_messages[x + 1],
@@ -564,7 +711,7 @@ def get_files_processed(file_path):
 # [filename, file exists status as bool]
 def get_file_data(data):
     # trim white spaces from file name
-    file_name = data[0].Trim()
+    file_name = data[0].strip()
     file_status = False
     # check whether file status contains a YES or whether this is a cloud model
     # (RBP does not check upfront whether a cloud model exists!)
@@ -593,77 +740,57 @@ def get_files_not_found(files_processed):
 
 def get_log_blocks(json_data, start_marker, end_markers, multiple_blocks):
     """
-    Reads json formatted data into blocks per files processed.
+    Gets the blocks of messages between a start and an end marker. A block still open at
+    the end of the log is returned too.
 
-    Returns the message sections per row entry only.
-
-    :param json_data: List of logfile rows in json data format
-    :type json_data: [str]
-    :param start_marker: String in messages indicating start of block.
-    :type start_marker: str
-    :param end_markers: String in messages indicating end of block.
-    :type end_markers: str
-    :param multiple_blocks: Flag indicating whether there are multiple data block in log file to be returned
-    :type multiple_blocks: bool
-
-    :return: List of list of str
-    :rtype: [[str]]
+    :return: A list of blocks, each a list of messages.
+    :rtype: list
     """
 
-    unformatted_block_data = []
-    data_block = []
-    message_string = ""
-    # extract rows belonging to blocks
-    file_block = False
-    # Output('json data: ' + str(json_data))
+    blocks = []
+    block = None
     for data in json_data:
-        message_string = get_message_from_json(data)
-        if message_string.startswith(start_marker) and file_block == False:
-            file_block = True
-        # flag to indicate we found a match for end of block
-        match_end_block = False
-        for end_marker in end_markers:
-            match = False
-            if message_string.startswith(end_marker) and file_block == True:
-                match_end_block = True
-                unformatted_block_data.append(data_block)
-                data_block = []
-                file_block = False
-                match = True
+        message = get_message_from_json(data)
+        if block is None and message.startswith(start_marker):
+            block = []
+        if block is None:
+            continue
+        if any(message.startswith(marker) for marker in end_markers):
+            blocks.append(block)
+            block = None
+            if not multiple_blocks:
                 break
-        if not multiple_blocks and match:
-            break
-        if file_block:
-            data_block.append(message_string)
-    # check for open block
-    if file_block == True and match_end_block == False:
-        # append this data...hopefully there is an exception message in there!!
-        unformatted_block_data.append(data_block)
-        output("Added open data block")
-        output(data_block)
-        output("")
-    return unformatted_block_data
+            continue
+        block.append(message)
+    if block is not None:
+        blocks.append(block)
+    return blocks
 
 
 def read_log_file(file_path):
     """
-    Reads batch processor log file into lists of json objects.
+    Reads a batch processor log file, json formatted or plain text. Damaged lines, such as
+    the half written last line of a crashed session, are left out.
 
-    Sample row:
-        {'sessionId': '778e87a5-4b94-4552-9e7e-c9ed38b5caee', 'time': {'local': '09:35:45', 'utc': '22:35:45'}, 'date': {'local': '25/11/2020', 'utc': '24/11/2020'}, 'message': {'msgId': '', 'message': ''}}
-
-    :param file_path: The fully qualified file path to log file in json format
+    :param file_path: Fully qualified file path of the log file.
     :type file_path: str
 
-    :return: list of json objects
-    :rtype: [json]
+    :return: One record per line, shaped like the json formatted log's records.
+    :rtype: list of dict
     """
 
-    data = []
-    with open(file_path) as f:
-        for line in f:
-            data.append(json.loads(line))
-    return data
+    records = []
+    for line in _read_lines(file_path):
+        if line.startswith("{"):
+            try:
+                record = json.loads(line)
+                record["message"]["message"]
+            except (ValueError, KeyError, TypeError):
+                continue
+        else:
+            record = {"message": {"message": _TIME.sub("", line)}}
+        records.append(record)
+    return records
 
 
 def process_log_files(folder_path, debug=False, custom_exception_messages=None):
@@ -695,6 +822,7 @@ def process_log_files(folder_path, debug=False, custom_exception_messages=None):
 
     """
 
+    global debug_mode_
     return_value = res.Result()
     debug_mode_ = debug
     logfile_results = []

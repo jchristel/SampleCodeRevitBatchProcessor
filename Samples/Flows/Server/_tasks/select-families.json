@@ -1,0 +1,8 @@
+{
+  "title": "Select families to change",
+  "description": "The families in the .task files of the input folder, or else the whole library.",
+  "provides_files": "families",
+  "scripts": [
+    "chain/select_families.py"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Change family sub categories",
+  "description": "Sub category changes from the directives. Put Select families for sub categories before it.",
+  "uses_files": "families",
+  "scripts": [
+    "chain/ModifyChangeFamilySubCategory.py"
+  ],
+  "after": [
+    "chain/copy_back.py"
+  ],
+  "instances": 4,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

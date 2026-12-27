@@ -1,0 +1,16 @@
+{
+  "title": "Modify families: default actions",
+  "description": "Shared parameter clean up and swaps from the input folder. Saves and copies back.",
+  "uses_files": "families",
+  "scripts": [
+    "chain/ModifyLibraryFamilyDefault.py"
+  ],
+  "after": [
+    "chain/copy_back.py"
+  ],
+  "instances": 4,
+  "timeouts": {
+    "per_file_s": 900,
+    "after_s": 900
+  }
+}

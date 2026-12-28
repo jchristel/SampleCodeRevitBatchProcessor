@@ -1,6 +1,7 @@
 {
   "title": "Prepare models for issue",
   "description": "Strips sheets and views and saves into the issue folder.",
+  "changes_models": true,
   "scripts": [
     "files_out/ModifyFilesOut_StepOne.py"
   ],

@@ -1,6 +1,7 @@
 {
   "title": "Add shared parameters",
   "description": "Binds the parameters listed in _Settings/shared_parameters.py. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyAddSharedParas.py"
   ],

@@ -1,6 +1,7 @@
 {
   "title": "Move grids and levels to a workset",
   "description": "Grids, levels, scope boxes and reference planes, per _Settings/grid_worksets.py. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyLevelGridScopeboxWorsket.py"
   ],

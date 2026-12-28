@@ -1,6 +1,7 @@
 {
   "title": "Link type workset from instance",
   "description": "Puts each link type on its instance's workset. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyRevitLinksWorksetInstanceToType.py"
   ],

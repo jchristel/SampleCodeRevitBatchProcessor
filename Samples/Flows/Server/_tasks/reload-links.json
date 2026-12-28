@@ -1,6 +1,7 @@
 {
   "title": "Reload links",
   "description": "Reloads Revit and CAD links from the link folders. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyModelReloadLinks.py"
   ],

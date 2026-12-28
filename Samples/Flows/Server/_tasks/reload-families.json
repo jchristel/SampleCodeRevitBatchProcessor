@@ -1,6 +1,7 @@
 {
   "title": "Reload changed families",
   "description": "Reloads changed nested families, one at a time in nesting order. Put Select families to reload before it.",
+  "changes_models": true,
   "uses_files": "families",
   "scripts": [
     "chain/ModifyLibraryFamilyReload.py",

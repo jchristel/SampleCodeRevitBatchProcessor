@@ -1,6 +1,7 @@
 {
   "title": "File received models",
   "description": "Records received files and moves them to their folders, per _Settings/auto_filing.py. No Revit.",
+  "changes_models": true,
   "scripts": [
     "models/POST_AutoFiling.py"
   ],

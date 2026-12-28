@@ -1,6 +1,7 @@
 {
   "title": "Delete sheets and views",
   "description": "By the rules in _Settings/sheet_and_view_rules.py. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyDeleteSheetsAndViews.py"
   ],

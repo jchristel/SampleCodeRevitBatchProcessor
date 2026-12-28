@@ -1,6 +1,7 @@
 {
   "title": "Save missing families",
   "description": "Saves out the nested families the report did not find in the library. Needs a licensed Revit.",
+  "changes_models": true,
   "needs_output_of": ["family-report"],
   "uses_files": "missing_hosts",
   "scripts": [

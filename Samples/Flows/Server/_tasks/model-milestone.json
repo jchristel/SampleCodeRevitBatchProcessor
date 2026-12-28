@@ -1,6 +1,7 @@
 {
   "title": "Model milestone",
   "description": "Saves a dated milestone copy of each model.",
+  "changes_models": true,
   "scripts": [
     "model_milestone/ModifyModelMilestone.py"
   ],

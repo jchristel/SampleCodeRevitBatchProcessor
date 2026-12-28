@@ -12,6 +12,9 @@ The script library of the task server in Revit Batch Processor (`server/`). Revi
 | `family_report` | Family data report, from `TheChain/_00_ReportFamilyData` |
 | `save_missing_families` | Saves out the nested families the report found missing, from `TheChain/_00_X_SavingMissingFamilies` |
 
+A task which saves, synchronises or moves files has `"changes_models": true`, so that the server
+says so before it is run. Set it on a new task which does.
+
 The `family-library` chain runs the report and then saves the missing families. Its second step
 reads the first one's output with `rbp.output_of("family-report")`.
 

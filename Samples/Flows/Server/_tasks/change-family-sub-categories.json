@@ -1,6 +1,7 @@
 {
   "title": "Change family sub categories",
   "description": "Sub category changes from the directives. Put Select families for sub categories before it.",
+  "changes_models": true,
   "uses_files": "families",
   "scripts": [
     "chain/ModifyChangeFamilySubCategory.py"

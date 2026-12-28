@@ -1,6 +1,7 @@
 {
   "title": "Process received files",
   "description": "Saves received models under project names, then files them. Run on the received files.",
+  "changes_models": true,
   "scripts": [
     "files_in/ModifyRevitFileSaveAs.py"
   ],

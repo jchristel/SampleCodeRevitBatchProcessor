@@ -1,6 +1,7 @@
 {
   "title": "Save as new name",
   "description": "Saves under the names in _Settings/save_as_names.py. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyRevitFileSaveAs.py"
   ],

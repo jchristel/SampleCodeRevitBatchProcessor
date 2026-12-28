@@ -1,6 +1,7 @@
 {
   "title": "Add a revision",
   "description": "Adds a revision to the sheets. Syncs the model.",
+  "changes_models": true,
   "scripts": [
     "add_revision/ModifyRevision.py"
   ],

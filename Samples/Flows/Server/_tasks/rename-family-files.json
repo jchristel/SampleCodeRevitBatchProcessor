@@ -1,6 +1,7 @@
 {
   "title": "Rename family files",
   "description": "Renames family files from the directives in the input folder and lists their host families. Changes the library.",
+  "changes_models": true,
   "provides_files": "families",
   "scripts": [
     "chain/rename_families.py"

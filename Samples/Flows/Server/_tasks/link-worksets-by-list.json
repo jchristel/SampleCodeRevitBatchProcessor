@@ -1,6 +1,7 @@
 {
   "title": "Put links on worksets",
   "description": "By the list in _Settings/link_worksets.py. Saves or syncs the model.",
+  "changes_models": true,
   "scripts": [
     "models/ModifyRevitLinksWorksetByList.py"
   ],

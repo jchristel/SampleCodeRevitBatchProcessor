@@ -1,6 +1,7 @@
 {
   "title": "Modify families: default actions",
   "description": "Shared parameter clean up and swaps from the input folder. Saves and copies back.",
+  "changes_models": true,
   "uses_files": "families",
   "scripts": [
     "chain/ModifyLibraryFamilyDefault.py"

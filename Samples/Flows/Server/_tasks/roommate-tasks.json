@@ -1,6 +1,7 @@
 {
   "title": "RoomMate tasks",
   "description": "Runs a model's queued RoomMate tasks. Needs the RoomMate pyRevit extension. Saves or syncs.",
+  "changes_models": true,
   "scripts": [
     "roommate_tasks/ModifyRoomMateTasks.py"
   ],

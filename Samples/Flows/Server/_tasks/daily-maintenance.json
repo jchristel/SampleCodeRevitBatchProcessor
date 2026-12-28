@@ -1,6 +1,7 @@
 {
   "title": "Daily model maintenance",
   "description": "Clean up, reports and family reloads, then the combined reports. Syncs the model.",
+  "changes_models": true,
   "scripts": [
     "daily_maintenance/ModifyDailyModelMaintenance.py"
   ],

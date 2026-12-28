@@ -1,6 +1,7 @@
 {
   "title": "Export issued models",
   "description": "IFC and NWC exports and issue meta data.",
+  "changes_models": true,
   "scripts": [
     "files_out/ModifyFilesOut_StepTwo.py"
   ],

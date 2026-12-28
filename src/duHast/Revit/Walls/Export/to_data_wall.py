@@ -10,10 +10,10 @@ properties). What is a wall's own:
 - **The rooms are Revit's answer, not geometry.** A room computes its own boundary and names the wall under
   each stretch of it (`Room.GetBoundarySegments`), so `bounding_room_ids` is exactly that. A wall lies
   ALONGSIDE a room, so an overlap test would find nothing.
-- **A wall with no solid still gets a footprint.** A curtain wall or a glass balustrade has no solid in its own
-  geometry; its footprint is its location line widened by half its width. A wall whose solid has no flat
-  bottom face (a tilted base) gets the same. Never dropped, and never an empty polygon for a wall that has
-  a location line.
+- **The footprint is the wall's underside, not the slab reader's horizontal faces** (see
+  `_bottom_face_polygons` for the measurement). A wall with no solid (a curtain wall or a glass balustrade) gets its
+  location line widened by half its width, and so does one with no downward facing face. Never dropped, and never
+  an empty polygon for a wall that has a location line.
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 """
 
@@ -38,7 +38,6 @@ properties). What is a wall's own:
 from duHast.Revit.Common.element_id import get_el_id_int
 from duHast.Revit.Common.level_filter import get_level_id_values, is_on_levels
 from duHast.Revit.Common.Geometry import to_data_conversion as rCon
-from duHast.Revit.Common.Geometry import solids as rSolid
 from duHast.Data.Objects.Collectors import data_wall as dWall
 from duHast.Data.Objects.Collectors.Properties.Geometry import (
     geometry_polygon_2 as dGeometryPoly,
@@ -57,11 +56,20 @@ from Autodesk.Revit.DB import (
     BuiltInParameter,
     ElementId,
     FilteredElementCollector,
+    GeometryInstance,
+    Options,
+    PlanarFace,
+    Solid,
     SpatialElementBoundaryLocation,
     SpatialElementBoundaryOptions,
+    ViewDetailLevel,
     Wall,
     XYZ,
 )
+
+# A face counts as a wall's underside when its normal points this far down (cos of the angle from straight down).
+# Not -0.99: a wall on a slightly tilted base (measured on House A: -0.99 exactly) still has a footprint.
+BOTTOM_FACE_NORMAL_Z = -0.9
 
 
 def get_all_walls_in_model(doc):
@@ -149,11 +157,82 @@ def _location_line_ring(wall):
     return left + list(reversed(right))
 
 
+def _solids_of(geometry):
+    """The solids of a geometry element with volume, descending into geometry instances (an in place wall)."""
+
+    for item in geometry:
+        if isinstance(item, Solid):
+            if item.Volume > 0:
+                yield item
+        elif isinstance(item, GeometryInstance):
+            for solid in _solids_of(item.GetInstanceGeometry()):
+                yield solid
+
+
+def _loop_points(curve_loop):
+    """One closed curve loop as XYZ points, arcs tessellated, the repeated joint and the closing point dropped."""
+
+    points = []
+    for curve in curve_loop:
+        tessellated = list(curve.Tessellate())
+        if points and points[-1].DistanceTo(tessellated[0]) < 1e-6:
+            tessellated = tessellated[1:]
+        points.extend(tessellated)
+    if len(points) > 1 and points[0].DistanceTo(points[-1]) < 1e-6:
+        points = points[:-1]
+    return points
+
+
+def _signed_area(points):
+    area = 0.0
+    for i in range(len(points)):
+        j = (i + 1) % len(points)
+        area += points[i].X * points[j].Y - points[j].X * points[i].Y
+    return area / 2.0
+
+
+def _bottom_face_polygons(wall):
+    """
+    One data polygon per downward facing planar face of the wall's solids: the largest loop is the outer ring, the
+    rest are holes (a face is one connected region, so it has exactly one outer ring).
+
+    **Not the slab reader (`solids.get_2d_points_from_solid`).** That pairs horizontal faces by area, which is right
+    for a slab and wrong for a wall, whose biggest faces are its vertical sides: on House A it returned 43 of 178
+    footprints as a flattened vertical face with no area. A wall's footprint is its underside. A wall with several
+    layers, openings or joins has several such faces (one per layer piece), which overlap or abut, so the reader of
+    the result takes their union and never one of them.
+
+    :return: Polygons with XYZ loops (not yet converted to doubles).
+    :rtype: list of :class:`.DataGeometryPolygon2`
+    """
+
+    options = Options()
+    options.ComputeReferences = False
+    options.DetailLevel = ViewDetailLevel.Fine
+    geometry = wall.get_Geometry(options)
+    if geometry is None:
+        return []
+    polygons = []
+    for solid in _solids_of(geometry):
+        for face in solid.Faces:
+            if not isinstance(face, PlanarFace) or face.FaceNormal.Z > BOTTOM_FACE_NORMAL_Z:
+                continue
+            loops = [_loop_points(loop) for loop in face.GetEdgesAsCurveLoops()]
+            loops = [loop for loop in loops if len(loop) >= 3]
+            if not loops:
+                continue
+            loops.sort(key=lambda loop: abs(_signed_area(loop)), reverse=True)
+            polygon = dGeometryPoly.DataGeometryPolygon2()
+            polygon.outer_loop = loops[0]
+            polygon.inner_loops = loops[1:]
+            polygons.append(polygon)
+    return polygons
+
+
 def get_wall_footprint_polygons(doc, wall):
     """
-    The wall's plan footprint as data polygons: every piece of its solid's horizontal faces (the slab reader,
-    which sorts loops into outer rings, holes and islands), or the location line widened by half the width
-    where that finds nothing.
+    The wall's plan footprint as data polygons: the wall's downward facing faces, or the location line widened by
+    half the width where there are none (a curtain wall or glass balustrade has no solid of its own).
 
     :param doc: Current Revit model document.
     :type doc: Autodesk.Revit.DB.Document
@@ -165,11 +244,11 @@ def get_wall_footprint_polygons(doc, wall):
     """
 
     try:
-        groups = rSolid.get_2d_points_from_solid(wall)
+        polygons = _bottom_face_polygons(wall)
     except Exception:
-        groups = []
-    if groups:
-        return [rCon.convert_xyz_in_data_geometry_polygons(doc, group) for group in groups]
+        polygons = []
+    if polygons:
+        return [rCon.convert_xyz_in_data_geometry_polygons(doc, polygon) for polygon in polygons]
     ring = _location_line_ring(wall)
     if len(ring) < 3:
         return []

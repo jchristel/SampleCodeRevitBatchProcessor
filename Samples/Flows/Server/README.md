@@ -9,6 +9,7 @@ The script library of the task server in Revit Batch Processor (`server/`). Revi
 | `_examples` | An example project file. Real project files belong outside this public repository |
 | `export` | NWC and IFC export |
 | `gather_files` | Lists the files of a folder for later steps of a flow, from `Pre_BuildFileList.py` |
+| `gather_list` | Takes the models of an RBP file list, local or cloud, for later steps of a flow |
 | `family_report` | Family data report, from `TheChain/_00_ReportFamilyData` |
 | `save_missing_families` | Saves out the nested families the report found missing, from `TheChain/_00_X_SavingMissingFamilies` |
 

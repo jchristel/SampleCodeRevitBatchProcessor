@@ -1,0 +1,16 @@
+{
+  "title": "Gather models from a list file",
+  "description": "Takes the models named in an RBP file list (.txt or .csv): paths, or cloud models as `<Revit version> <project id> <model id> <region>`. Later steps which work on models take this list. Cloud models are opened live, not detached.",
+  "provides_files": "models",
+  "cloud_models": true,
+  "settings": [
+    {
+      "name": "gather_list_file",
+      "label": "List file",
+      "default": "none"
+    }
+  ],
+  "scripts": [
+    "gather_list/gather_list.py"
+  ]
+}

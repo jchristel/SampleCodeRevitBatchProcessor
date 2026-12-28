@@ -33,6 +33,7 @@ The server needs duHast's `src` folder in its settings (`libraries`), and IronPy
 | `chain` | The Chain, steps 01 to 02 | select / rename / reload gathering blocks and five change blocks; chain `the-chain` |
 | `models` | the single `Modify*.py`, `POST_AutoFiling.py`, `Post_CombineReports.py` | one block each |
 | `add_revision`, `model_milestone`, `roommate_tasks`, `files_in` | the `Modify_*` flows | one block each |
+| `roommate_export`, `roommate_sheets`, `roommate_blueprints` | the RoomMate Export, Sheets and Blueprint buttons without their windows | one block each; they read the model and push, and do not save. Their choices are project values: `roommate_entities`, `roommate_phase`, `roommate_levels`, `roommate_sheets`, `roommate_rooms_by_sheet`, `roommate_blueprints` |
 | `files_out` | `Modify_FilesOut` | four blocks; chain `files-out` |
 | `daily_maintenance` | `Modify_DailyModelMaintenance` | daily maintenance, family types |
 

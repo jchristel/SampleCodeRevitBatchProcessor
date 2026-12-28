@@ -1,0 +1,15 @@
+{
+  "title": "RoomMate export",
+  "description": "Pushes a model's rooms, doors, windows, FF&E, spaces, ceilings, floors and walls to the RoomMate server. Needs the RoomMate pyRevit extension. Does not change the model.",
+  "scripts": [
+    "roommate_export/ExportRoomMate.py"
+  ],
+  "uses_files": "models",
+  "open": {
+    "worksets": "open_all"
+  },
+  "timeouts": {
+    "per_file_s": 3600,
+    "after_s": 3600
+  }
+}

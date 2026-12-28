@@ -161,16 +161,6 @@ Scripts for exporting model data to file for reporting and audit purposes.
 
 ---
 
-### RoomMate
-
-Integration with a local RoomMate server.
-
-|  | Button Group | Description |
-|:-:|---|---|
-| <img src="Extensions/duHast-2025.extension/duHast.tab/RoomMate.panel/RoomMateRooms.pushbutton/Icon.png" width="20" alt=""> | [Export](roommate.md) | Push room and door data from the model and its links to a local RoomMate server |
-
----
-
 ## Getting Started
 
 The extension folder in this repository is not ready to use on its own: the duHast library it

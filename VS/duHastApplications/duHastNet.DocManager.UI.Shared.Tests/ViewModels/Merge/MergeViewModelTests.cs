@@ -426,6 +426,61 @@ public class MergeViewModelTests
 
     #endregion
 
+    #region Matching Tests
+
+    [Test]
+    public async Task RefreshMatching_RunsOffTheCallingThreadAndBlocksMergeUntilDone()
+    {
+        // Arrange: matching which waits for the test to release it
+        using var release = new ManualResetEventSlim(true);
+        var matcher = new Mock<ICurrentFolderManager>();
+        var status = new IncomingDocumentProcessingStatus("C:\\Incoming\\test_1.pdf")
+        {
+            MatchedDocumentId = 1,
+            IncomingDocumentRevision = "A"
+        };
+        matcher.Setup(x => x.GetMatchedDocuments()).Returns(new List<IncomingDocumentProcessingStatus> { status });
+        matcher.Setup(x => x.GetIncomingFilesMetadata(It.IsAny<List<Document>>()))
+            .Returns(() => release.Wait(TimeSpan.FromSeconds(10)));
+        _manager.AddDocument(new Document("D-001", "Test document", "A", 1) { Id = 1 });
+        _mockDocManagerApi.Setup(x => x.IsDatabaseReady()).Returns(true);
+
+        var viewModel = new MergeViewModel(
+            _mockDocManagerApi.Object,
+            _messageStore,
+            _navigationStore,
+            _manager,
+            matcher.Object,
+            _mockDialogService.Object,
+            _mockCreateViewModel.Object,
+            _mockCreateTransmittalViewModel.Object)
+        {
+            RevisionDate = DateTime.Today,
+            RevisionDescription = "For construction"
+        };
+        await viewModel.DocumentMatchViewModel.RefreshMatchingAsync();
+        Assert.That(viewModel.MergeDocumentsCommand.CanExecute(null), Is.True);
+
+        // Act: match again, and hold it
+        release.Reset();
+        var matching = viewModel.DocumentMatchViewModel.RefreshMatchingAsync();
+
+        // Assert: the call has returned while matching is still running
+        Assert.That(matching.IsCompleted, Is.False);
+        Assert.That(viewModel.DocumentMatchViewModel.IsBusy, Is.True);
+        Assert.That(viewModel.MergeDocumentsCommand.CanExecute(null), Is.False);
+
+        var notified = false;
+        viewModel.MergeDocumentsCommand.CanExecuteChanged += (_, _) => notified = true;
+        release.Set();
+        await matching;
+
+        Assert.That(notified, Is.True);
+        Assert.That(viewModel.MergeDocumentsCommand.CanExecute(null), Is.True);
+    }
+
+    #endregion
+
     #region Helper Methods
 
     private MergeViewModel CreateViewModel()

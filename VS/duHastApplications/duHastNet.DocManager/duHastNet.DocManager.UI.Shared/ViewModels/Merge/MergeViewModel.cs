@@ -31,6 +31,7 @@ using duHastNet.Utils.WPF.Interfaces;
 using duHastNet.Utils.WPF.Stores;
 using duHastNet.Utils.WPF.ViewModels;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 
 
 namespace duHastNet.DocManager.UI.Shared.ViewModels.Merge;
@@ -106,6 +107,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
 
         // Subscribe to document match changes to update merge button state
         DocumentMatchViewModel.MatchedDocumentsChanged += OnMatchedDocumentsChanged;
+        DocumentMatchViewModel.PropertyChanged += OnDocumentMatchPropertyChanged;
 
         // Initialize collections
         FilteredRevisionDescriptions = new ObservableCollection<string>();
@@ -156,6 +158,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
     /// </summary>
     private bool CanMerge() => IsDatabaseReady &&
                                !IsBusy &&
+                               !DocumentMatchViewModel.IsBusy &&
                                RevisionDate.HasValue &&
                                !string.IsNullOrWhiteSpace(RevisionDescription) &&
                                DocumentMatchViewModel.CanMergeCount > 0;
@@ -370,6 +373,17 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
     /// <summary>
     /// Event handler for when matched documents collection changes
     /// </summary>
+    /// <summary>
+    /// Merging is not possible while documents are being matched
+    /// </summary>
+    private void OnDocumentMatchPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(Merge.MatchedDocs.DocumentMatchControlViewModel.IsBusy))
+        {
+            MergeDocumentsCommand.NotifyCanExecuteChanged();
+        }
+    }
+
     private void OnMatchedDocumentsChanged(object? sender, EventArgs e)
     {
         MergeDocumentsCommand.NotifyCanExecuteChanged();
@@ -385,6 +399,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
     public override void OnClosing()
     {
         DocumentMatchViewModel.MatchedDocumentsChanged -= OnMatchedDocumentsChanged;
+        DocumentMatchViewModel.PropertyChanged -= OnDocumentMatchPropertyChanged;
         base.OnClosing();
     }
 

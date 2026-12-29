@@ -24,7 +24,9 @@
 
     <SummaryInformation Description="Document Manager for tracking and managing project documentation" />
 
-    <MajorUpgrade DowngradeErrorMessage="A newer version of DocManager is already installed." />
+    <!-- two releases can carry the same app version: replace rather than install a second copy -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes"
+                  DowngradeErrorMessage="A newer version of DocManager is already installed." />
 
     <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
 

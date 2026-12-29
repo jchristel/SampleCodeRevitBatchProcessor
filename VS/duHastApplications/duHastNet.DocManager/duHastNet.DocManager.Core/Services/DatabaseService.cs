@@ -105,7 +105,8 @@ public class DatabaseService : IDatabaseService
     {
         if (_connection != null)
         {
-            await _connection.CloseAsync();
+            // Dispose blocks on this task: do not resume on the caller's (UI) thread
+            await _connection.CloseAsync().ConfigureAwait(false);
             _connection = null;
             DatabasePath = null;
         }

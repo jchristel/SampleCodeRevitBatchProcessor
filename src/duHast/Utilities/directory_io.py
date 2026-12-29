@@ -397,7 +397,7 @@ def delete_old_guid_folders(root_path, cutoff_date, dry_run=False, use_modified_
                                 folder_path, folder_date.strftime("%Y-%m-%d %H:%M:%S")))
                             deleted.append(folder_name)
                         else:
-                            return_value.update_sep("Failed to delete: {} (date: {})".format(
+                            return_value.update_sep(False, "Failed to delete: {} (date: {})".format(
                                     folder_path, folder_date.strftime("%Y-%m-%d %H:%M:%S")))
                             failed_to_delete.append(folder_name)
                        

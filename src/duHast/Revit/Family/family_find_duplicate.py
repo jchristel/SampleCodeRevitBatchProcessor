@@ -82,7 +82,7 @@ def get_duplicate_family_root_name (family_name):
     duplicate_root_name = None
 
     # check if last character is a number
-    if family_name[-1].isnumeric() == False:
+    if len(family_name) < 2 or family_name[-1].isnumeric() == False:
         return duplicate_root_name
 
     # check if the character before is an alphabetical character, if not ignore ( assume we dont have more than 9 duplicates in a file... )

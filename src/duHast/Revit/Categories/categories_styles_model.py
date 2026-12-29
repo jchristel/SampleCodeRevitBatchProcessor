@@ -128,7 +128,7 @@ def set_cut_style(doc, category, line_cut_style):
         return_value.update(update_colour)
     except Exception as e:
         return_value.update_sep(
-            "failed to update cut style with exception: {}".format(e)
+            False, "failed to update cut style with exception: {}".format(e)
         )
     return return_value
 
@@ -239,7 +239,7 @@ def set_projection_style(doc, category, line_projection_style):
         return_value.update(update_colour)
     except Exception as e:
         return_value.update_sep(
-            "failed to update projection style with exception: {}".format(e)
+            False, "failed to update projection style with exception: {}".format(e)
         )
     return return_value
 
@@ -336,7 +336,7 @@ def set_category_material_by_material_id(doc, category, material_id):
         return_value.update(update_material)
     except Exception as e:
         return_value.update_sep(
-            "failed to update material with exception: {}".format(e)
+            False, "failed to update material with exception: {}".format(e)
         )
     return return_value
 

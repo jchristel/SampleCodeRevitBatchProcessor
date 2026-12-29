@@ -112,7 +112,7 @@ def swap_family_instances_of_duplicates(doc, progress_callback=None):
 
         # check if any duplicates found
         if len(duplicate_families) == 0:
-            return_value.update_sep(True, "No duplicate families found.", [])
+            return_value.update_sep(True, "No duplicate families found.")
             return return_value
         
         
@@ -164,7 +164,7 @@ def swap_family_instances_of_duplicates(doc, progress_callback=None):
         
         # swap the instances
         if len(swap_directives)==0:
-            return_value.update_sep(True, "No matching family types found between duplicate families and target families. No swaps performed.", [])
+            return_value.update_sep(True, "No matching family types found between duplicate families and target families. No swaps performed.")
             return return_value
         
         # get all family in file

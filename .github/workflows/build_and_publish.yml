@@ -32,7 +32,7 @@ jobs:
         # The release can be contained in several branches, for instance after a new one
         # has been started from another: take the release target, or else the only
         # supported branch which contains the tag.
-        SUPPORTED=$(git branch -r --contains "$TAG_NAME" --format='%(refname:short)' | sed 's#^origin/##' | grep -xE 'net48DuHast|net8DuHast' || true)
+        SUPPORTED=$(git branch -r --contains "$TAG_NAME" --format='%(refname:short)' | sed 's#^origin/##' | grep -xE 'net48DuHast|net8DuHast|net10DuHast' || true)
         if grep -qxF "$TARGET" <<< "$SUPPORTED"; then
           BRANCH_NAME="$TARGET"
         elif [[ $(grep -c . <<< "$SUPPORTED") == 1 ]]; then
@@ -50,6 +50,9 @@ jobs:
         elif [[ "$BRANCH_NAME" == "net8DuHast" ]]; then
           PACKAGE_NAME="duHast8"
           ENV_NAME="pypi-duhast8"
+        elif [[ "$BRANCH_NAME" == "net10DuHast" ]]; then
+          PACKAGE_NAME="duHast10"
+          ENV_NAME="pypi-duhast10"
         else
           echo "Error: Release not from a supported branch ($BRANCH_NAME)"
           exit 1
@@ -269,8 +272,8 @@ jobs:
   build-pyrevit-extension:
     name: Build pyRevit extension and installer
     needs: [determine-package, update-version-and-docs]
-    # the extension targets Revit 2025 and later, which the net8 branch serves
-    if: needs.determine-package.outputs.branch_name == 'net8DuHast'
+    # the extension targets Revit 2025 and later, which the net8 and net10 branches serve
+    if: contains(fromJSON('["net8DuHast", "net10DuHast"]'), needs.determine-package.outputs.branch_name)
     permissions:
       contents: write  # to attach the files to the release
     uses: ./.github/workflows/build_pyrevit_extension.yml
@@ -281,8 +284,8 @@ jobs:
   build-docmanager-installer:
     name: Build DocManager installer
     needs: [determine-package, update-version-and-docs]
-    # DocManager is part of the net8 branch
-    if: needs.determine-package.outputs.branch_name == 'net8DuHast'
+    # DocManager is part of the net8 and net10 branches
+    if: contains(fromJSON('["net8DuHast", "net10DuHast"]'), needs.determine-package.outputs.branch_name)
     permissions:
       contents: write  # to attach the MSI to the release
     uses: ./.github/workflows/build_docmanager_installer.yml

@@ -285,6 +285,33 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
         }
 
         /// <summary>
+        /// True if the file name contains the document number, other than as part of a longer
+        /// run of digits: DOC-1 is not found in DOC-10, nor 12-A in 112-A.
+        /// </summary>
+        private static bool ContainsDocumentNumber(string fileName, string number)
+        {
+            if (number.Length == 0)
+            {
+                return false;
+            }
+
+            for (int start = fileName.IndexOf(number, StringComparison.OrdinalIgnoreCase);
+                 start >= 0;
+                 start = fileName.IndexOf(number, start + 1, StringComparison.OrdinalIgnoreCase))
+            {
+                int end = start + number.Length;
+                bool cutBefore = start > 0 && char.IsDigit(number[0]) && char.IsDigit(fileName[start - 1]);
+                bool cutAfter = end < fileName.Length && char.IsDigit(number[^1]) && char.IsDigit(fileName[end]);
+                if (!cutBefore && !cutAfter)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>
         /// Returns the document id based on the document number extracted from the specified file name by comparing it against a list of current documents.
         /// </summary>
         /// <param name="fileName"></param>
@@ -311,7 +338,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 foreach (var docNumberOption in documentNumberOptions)
                 {
                     // check if file name contains the document number option
-                    if (fileName.Contains(docNumberOption, StringComparison.OrdinalIgnoreCase))
+                    if (ContainsDocumentNumber(fileName, docNumberOption))
                     {
                         docNumberMatchesMapper[docNumberOption] = doc.Id;
                     }
@@ -368,8 +395,8 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
             {
                 return revision;
             }
-            int revisionEndIndex = fileName.LastIndexOf(_settings.RevisionSuffix);
-            int revisionStartIndex = fileName.LastIndexOf(_settings.RevisionPrefix);
+            int revisionEndIndex = fileName.LastIndexOf(_settings.RevisionSuffix, StringComparison.Ordinal);
+            int revisionStartIndex = fileName.LastIndexOf(_settings.RevisionPrefix, StringComparison.Ordinal);
 
             // check if both prefix and suffix are found
             if (revisionStartIndex == -1)
@@ -384,7 +411,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 incomingDocumentStatus.AddProcessMessage(new Exceptions.InvalidRevisionFormatException($"Revision suffix '{_settings.RevisionSuffix}' not found in file name '{fileName}'"));
             }
 
-            if (revisionEndIndex > revisionStartIndex)
+            if (revisionStartIndex != -1 && revisionEndIndex > revisionStartIndex + _settings.RevisionPrefix.Length)
             {
                 // extract revision
                 int start = revisionStartIndex + _settings.RevisionPrefix.Length;
@@ -534,18 +561,26 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 return false;
             }
 
+            // without somewhere to put the old version nothing may be moved
+            // (the missing folder has been logged by the prerequisite check)
+            if (string.IsNullOrEmpty(_settings.SupersededFolderPath) ||
+                !System.IO.Directory.Exists(_settings.SupersededFolderPath))
+            {
+                return false;
+            }
+
             // loop through all matched documents and supersede them
             // move matched documents to superseded folder
             // unlike the other steps, this step can partially fail, so we proceed even if some files could not be moved
-            bool moveSupersededFiles = MoveMatchedFilesToSupersededFolder(currentDocuments);
+            var superseded = MoveMatchedFilesToSupersededFolder(currentDocuments);
 
             //move incoming documents to current folder(s)
             //unlike the other steps, this step can partially fail, so we proceed even if some files could not be moved
-            bool moveIncomingFiles = MoveMatchedIncomingFilesToCurrentFolders(currentDocuments);
+            bool moveIncomingFiles = MoveMatchedIncomingFilesToCurrentFolders(superseded);
 
             // return the result of both move operations
             // both need to be successful for the overall operation to be considered successful
-            return moveSupersededFiles && moveIncomingFiles;
+            return superseded.Values.All(result => !result.Failed) && moveIncomingFiles;
 
         }
 

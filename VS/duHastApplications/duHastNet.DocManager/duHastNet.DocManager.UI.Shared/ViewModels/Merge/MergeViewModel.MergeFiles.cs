@@ -27,6 +27,7 @@ using duHastNet.DocManager.UI.Shared.ViewModels.Merge.MergeLog;
 using duHastNet.Utils.WPF.Interfaces;
 using duHastNet.Utils.WPF.Stores;
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -75,7 +76,6 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
 
             int filesMovedSuccessfully = 0;
             int filesMovedFailed = 0;
-            int filesSuperseded = 0;
 
             // Handle documents with matches (can supersede old versions)
             if (documentsWithMatches.Any())
@@ -93,28 +93,15 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                 // 2. Move new files to current folder
                 bool supersedeSuccessful = _currentFolderManager.SupersedeDocuments(currentDocuments);
 
-                if (supersedeSuccessful)
-                {
-                    filesSuperseded = documentsWithMatches.Count;
-                    filesMovedSuccessfully += documentsWithMatches.Count;
+                var filed = GetFiledDocumentPaths();
+                var successfulMoves = documentsWithMatches.Count(d => filed.ContainsKey(d.IncomingFilePath));
+                filesMovedSuccessfully = successfulMoves;
+                filesMovedFailed = documentsWithMatches.Count - successfulMoves;
 
-                    _messageStore.EnqueueMessage(
-                        $"Successfully superseded {filesSuperseded} files (old versions moved to superseded folder).",
-                        MessageTypes.Information, dismissAfterSeconds: 3);
-                }
-                else
+                if (!supersedeSuccessful)
                 {
                     // Check errors from CurrentFolderManager
-                    var errors = _currentFolderManager.Errors;
-                    var errorMessages = errors.Select(e => e.Message).ToList();
-
-                    // Count how many actually succeeded by checking process messages
-                    var matchedDocuments = _currentFolderManager.GetMatchedDocuments();
-                    var successfulMoves = matchedDocuments
-                        .Count(d => d.GetProcessStatus()==true);
-
-                    filesMovedSuccessfully += successfulMoves;
-                    filesMovedFailed += documentsWithMatches.Count - successfulMoves;
+                    var errorMessages = _currentFolderManager.Errors.Select(e => e.Message).ToList();
 
                     if (errorMessages.Any())
                     {
@@ -144,8 +131,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
             else
             {
                 _messageStore.EnqueueMessage(
-                    $"File merge completed successfully! Moved {filesMovedSuccessfully} files to target locations. " +
-                    $"{filesSuperseded} old file versions were superseded.",
+                    $"File merge completed successfully! Moved {filesMovedSuccessfully} files to target locations.",
                     MessageTypes.Information, dismissAfterSeconds: 3);
             }
         }
@@ -157,6 +143,16 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
         }
 
         await Task.CompletedTask; // For async signature consistency
+    }
+
+    /// <summary>
+    /// Incoming path to filed path, for every incoming file which has been filed.
+    /// </summary>
+    private Dictionary<string, string> GetFiledDocumentPaths()
+    {
+        return _currentFolderManager.GetMatchedDocuments()
+            .Where(status => status.NewDocumentPath != null && status.FiledPath != null)
+            .ToDictionary(status => status.NewDocumentPath!, status => status.FiledPath!);
     }
 
     /// <summary>

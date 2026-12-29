@@ -206,6 +206,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                     }
 
                     // log success - file moved successfully
+                    incomingDocumentStatus.FiledPath = destinationPath;
                     incomingDocumentStatus.AddProcessMessage(
                         $"File moved to current folder successfully: {destinationPath}",
                         Stores.ProcessMessageTypes.Information

@@ -82,6 +82,11 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
         public string? IncomingDocumentRevision { get; set; }
 
         /// <summary>
+        /// Where the incoming file was filed to; null as long as it has not been moved.
+        /// </summary>
+        public string? FiledPath { get; set; }
+
+        /// <summary>
         /// Indicates if this is a duplicate document (multiple files with same file type matched to same document)
         /// </summary>
         public bool IsDuplicate { get; set; }

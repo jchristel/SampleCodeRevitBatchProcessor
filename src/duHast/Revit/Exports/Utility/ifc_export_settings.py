@@ -239,7 +239,7 @@ class IFCSettings(base.Base):
         self.include_steel_elements = include_steel_elements
         self.cobie_company_info = cobie_company_info
         self.cobie_project_info = cobie_project_info
-        self.use_type_name_only_for_ifc_type = (use_type_name_only_for_ifc_type,)
+        self.use_type_name_only_for_ifc_type = use_type_name_only_for_ifc_type
         self.use_visible_revit_name_as_entity_name = (
             use_visible_revit_name_as_entity_name
         )

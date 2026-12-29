@@ -42,6 +42,11 @@ from duHast.Revit.Exports.Utility.export_ifc_config_2025 import (
     ifc_get_third_party_export_config_by_model_2025,
     ifc_get_third_party_export_config_by_view_2025,
 )
+from duHast.Revit.Exports.Utility.export_ifc_config_2026 import (
+    ifc_get_third_party_export_config_by_model_2026,
+    ifc_get_third_party_export_config_by_view_2026,
+    set_exporter_document_2026,
+)
 
 
 def ifc_get_export_config_by_view(
@@ -247,10 +252,12 @@ def export_3d_views_to_ifc(
     return_value = res.Result()
     # get the revit version:
     convert_view_id_to_integer = True
-    # revit 2024 expects an Element Id for the view id not the integer value of the id
+    # revit 2024 and 2026 expect an Element Id for the view id not the integer value of the id
     revit_version = get_revit_version_number(doc=doc)
-    if revit_version == 2024:
+    if revit_version in [2024, 2026]:
         convert_view_id_to_integer = False
+    if revit_version == 2026:
+        set_exporter_document_2026(ifc_export_config, doc)
 
     views_to_export = []
     # get all 3D views in model and filter out views to be exported
@@ -318,10 +325,12 @@ def export_model_to_ifc(
     return_value = res.Result()
     # get the revit version:
     convert_view_id_to_integer = True
-    # revit 2024 expects an Element Id for the view id not the integer value
+    # revit 2024 and 2026 expect an Element Id for the view id not the integer value
     revit_version = get_revit_version_number(doc=doc)
-    if revit_version == 2024:
+    if revit_version in [2024, 2026]:
         convert_view_id_to_integer = False
+    if revit_version == 2026:
+        set_exporter_document_2026(ifc_export_config, doc)
 
     # need to create an export option from the export config
     ifc_export_option = setup_ifc_export_option(
@@ -357,6 +366,10 @@ def ifc_get_third_party_export_config_by_model(doc, ifc_version, ifc_settings=No
         ifc_config = ifc_get_third_party_export_config_by_model_2025(
             ifc_version=ifc_version, ifc_settings=ifc_settings
         )
+    elif revit_version == 2026:
+        ifc_config = ifc_get_third_party_export_config_by_model_2026(
+            ifc_version=ifc_version, ifc_settings=ifc_settings
+        )
     else:
         # this is a non supported revit version!
         raise ValueError(
@@ -384,6 +397,10 @@ def ifc_get_third_party_export_config_by_view(doc, ifc_version, ifc_settings=Non
     ifc_config = None
     if revit_version == 2025:
         ifc_config = ifc_get_third_party_export_config_by_view_2025(
+            ifc_version=ifc_version, ifc_settings=ifc_settings
+        )
+    elif revit_version == 2026:
+        ifc_config = ifc_get_third_party_export_config_by_view_2026(
             ifc_version=ifc_version, ifc_settings=ifc_settings
         )
     else:

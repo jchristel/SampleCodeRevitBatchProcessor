@@ -54,10 +54,12 @@ class ExportViewToIFC(revit_test.RevitTest):
     def _setup_settings(self):
         name = "batch processor sample code"
         ifcVersion = "IFC2x2"
+        ifcFileVersion = 'Ifc'
         spaceBoundaries = 1
         activePhaseId = -1
         activeViewId = -1
         exportBaseQuantities = True
+        exportCeilingGrids = False
         splitWallsAndColumns = True
         visibleElementsOfCurrentView = False
         use2DRoomBoundaryForVolume = True
@@ -97,10 +99,12 @@ class ExportViewToIFC(revit_test.RevitTest):
         ifc_settings_test = IFCSettings(
             name,
             ifcVersion,
+            ifcFileVersion,
             spaceBoundaries,
             activePhaseId,
             activeViewId,
             exportBaseQuantities,
+            exportCeilingGrids,
             splitWallsAndColumns,
             visibleElementsOfCurrentView,
             use2DRoomBoundaryForVolume,

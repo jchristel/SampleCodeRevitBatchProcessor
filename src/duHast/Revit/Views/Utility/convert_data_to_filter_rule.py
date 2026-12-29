@@ -26,7 +26,7 @@ data to revit api FilterValueRule conversion helper functions.
 #
 #
 
-from System import Int64 # revit element Id expects 64 bit integer
+from System import Enum, Int64 # revit element Id expects 64 bit integer
 
 from duHast.Revit.Views.Objects.Data.view_filter_rule import ViewFilterRule
 from duHast.Revit.Common.parameter_project import get_project_parameter_definition_by_name

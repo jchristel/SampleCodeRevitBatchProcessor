@@ -72,7 +72,7 @@ def get_all_floor_types_by_category(doc):
     :rtype: Autodesk.Revit.DB.FilteredElementCollector
     """
 
-    collector = rFloorFilter._get_all_ceiling_types_by_category(doc)
+    collector = rFloorFilter._get_all_floor_types_by_category(doc)
     return collector
 
 

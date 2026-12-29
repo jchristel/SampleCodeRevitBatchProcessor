@@ -247,7 +247,7 @@ def delete_line_patterns_without(doc, contains):
         doc,
         ids,
         "Delete line patterns where name does not contain: {}".format(contains),
-        "line patterns without: ".format(contains),
+        "line patterns without: {}".format(contains),
     )
     
     return result

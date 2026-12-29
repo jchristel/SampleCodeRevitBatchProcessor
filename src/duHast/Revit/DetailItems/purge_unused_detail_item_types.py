@@ -31,6 +31,7 @@ This module contains a number of helper functions relating to purging Revit deta
 from duHast.Revit.Family import purge_unused_family_types as rFamPurge
 from duHast.Revit.Common import purge_utils as rPurgeUtils
 from duHast.Revit.DetailItems import detail_items as rDetail
+from duHast.Revit.DetailItems import filled_regions as rFilledRegion
 from duHast.Revit.DetailItems.Utility import (
     detail_items_type_sorting as rDetailTypeSort,
 )
@@ -87,7 +88,7 @@ def get_unused_repeating_detail_type_ids_for_purge(doc):
     )
     all_ids = rDetail.get_all_repeating_detail_type_ids_available(doc)
     # need to keep at least one
-    if len(all_ids) == len(ids):
+    if ids and len(all_ids) == len(ids):
         ids.pop(0)
     return ids
 
@@ -181,7 +182,7 @@ def get_used_filled_region_type_ids(doc):
     """
 
     ids = []
-    ids_all = rDetail.get_all_filled_region_type_ids_available(doc)
+    ids_all = rFilledRegion.get_all_filled_region_type_ids_available(doc)
     for id in ids_all:
         el = doc.GetElement(id)
         dic = rDetailTypeSort.build_dependent_elements_dictionary(
@@ -203,13 +204,13 @@ def get_unused_filled_region_type_ids(doc):
     """
 
     ids = []
-    ids_all = rDetail.get_all_filled_region_type_ids_available(doc)
+    ids_all = rFilledRegion.get_all_filled_region_type_ids_available(doc)
     for id in ids_all:
         el = doc.GetElement(id)
         dic = rDetailTypeSort.build_dependent_elements_dictionary(
             doc, el.GetDependentElements(None)
         )
-        if "Autodesk.Revit.DB.FilledRegion" in dic == False:
+        if "Autodesk.Revit.DB.FilledRegion" not in dic:
             ids.append(id)
     return ids
 
@@ -227,8 +228,8 @@ def get_unused_filled_region_type_ids_for_purge(doc):
     """
 
     ids = get_unused_filled_region_type_ids(doc)
-    ids_all = rDetail.get_all_filled_region_type_ids_available(doc)
+    ids_all = rFilledRegion.get_all_filled_region_type_ids_available(doc)
     # need to keep at least one
-    if len(ids_all) == len(ids):
+    if ids and len(ids_all) == len(ids):
         ids.pop(0)
     return ids

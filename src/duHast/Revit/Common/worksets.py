@@ -237,7 +237,7 @@ def modify_element_workset(doc, default_workset_name, collector, element_type_na
                     pass
                 # move element to new workset
                 transaction = Transaction(
-                    doc, "Changing workset: ".format(element_name)
+                    doc, "Changing workset: {}".format(element_name)
                 )
                 tranny_status = rTran.in_transaction(
                     transaction, get_action_change_element_workset(p, default_id)

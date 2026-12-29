@@ -112,7 +112,7 @@ def get_all_roof_instances_by_class(doc):
 
     return (
         rdb.FilteredElementCollector(doc)
-        .OfClass(rdb.Roof)
+        .OfClass(rdb.RoofBase)
         .WhereElementIsNotElementType()
     )
 

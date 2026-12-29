@@ -86,11 +86,6 @@ from duHast.Revit.Stairs import path as rStairPath
 from duHast.Revit.Stairs import stringers_carriages as rStairStringerAndCarriage
 from duHast.Revit.Stairs import cut_marks as rStairCutMark
 
-from duHast.Revit.BuildingPads import building_pads as rBuildP
-from duHast.Revit.BuildingPads import (
-    purge_unused_building_pad_types as rBuildingPadPurge,
-)
-
 from duHast.Revit.Ceilings import ceilings as rCeil
 from duHast.Revit.Ceilings import purge_unused_ceiling_types as rCeilingPurge
 

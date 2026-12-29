@@ -353,27 +353,7 @@ def ifc_get_third_party_export_config_by_model(doc, ifc_version, ifc_settings=No
     # get the revit version:
     revit_version = get_revit_version_number(doc=doc)
     ifc_config = None
-    if revit_version == 2019:
-        ifc_config = ifc_get_third_party_export_config_by_model_2019(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2020:
-        ifc_config = ifc_get_third_party_export_config_by_model_2020(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2021:
-        ifc_config = ifc_get_third_party_export_config_by_model_2021(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2022:
-        ifc_config = ifc_get_third_party_export_config_by_model_2022(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2023:
-        ifc_config = ifc_get_third_party_export_config_by_model_2023(
-            ifc_version=ifc_version, ifc_settings=ifc_settings
-        )
-    elif revit_version == 2024:
+    if revit_version == 2025:
         ifc_config = ifc_get_third_party_export_config_by_model_2025(
             ifc_version=ifc_version, ifc_settings=ifc_settings
         )
@@ -402,27 +382,7 @@ def ifc_get_third_party_export_config_by_view(doc, ifc_version, ifc_settings=Non
     # get the revit version:
     revit_version = get_revit_version_number(doc=doc)
     ifc_config = None
-    if revit_version == 2019:
-        ifc_config = ifc_get_third_party_export_config_by_view_2019(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2020:
-        ifc_config = ifc_get_third_party_export_config_by_view_2020(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2021:
-        ifc_config = ifc_get_third_party_export_config_by_view_2021(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2022:
-        ifc_config = ifc_get_third_party_export_config_by_view_2022(
-            ifc_version, ifc_settings
-        )
-    elif revit_version == 2023:
-        ifc_config = ifc_get_third_party_export_config_by_view_2023(
-            ifc_version=ifc_version, ifc_settings=ifc_settings
-        )
-    elif revit_version == 2024:
+    if revit_version == 2025:
         ifc_config = ifc_get_third_party_export_config_by_view_2025(
             ifc_version=ifc_version, ifc_settings=ifc_settings
         )

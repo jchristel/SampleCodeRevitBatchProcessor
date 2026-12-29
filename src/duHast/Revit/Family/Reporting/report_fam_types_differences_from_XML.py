@@ -149,7 +149,7 @@ def get_family_type_data_from_project_file(
                         fam_name, type_data_result.message
                     ),
                 )
-                matched_data.append((type_data_storage_manager_loaded_fam, None))
+                matched_data.append(([fam_name, fam_cat], None))
                 # update progress
                 counter = counter + 1
                 continue

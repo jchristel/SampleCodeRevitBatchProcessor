@@ -105,7 +105,7 @@ def get_unused_view_ref_and_continuation_marker_symbol_ids(doc):
             check_ids.append(a_id)
     # check for any instances
     for id in check_ids:
-        instances = rFamUPurge.get_family_instances_by_symbol_type_id(doc, id).ToList()
+        instances = list(rFamUPurge.get_family_instances_by_symbol_type_id(doc, id))
         if len(instances) == 0:
             if is_nested_family_symbol(doc, id, nested_family_names) == False:
                 ids.append(id)

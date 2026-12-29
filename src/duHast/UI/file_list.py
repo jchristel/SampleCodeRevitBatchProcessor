@@ -46,6 +46,7 @@ from duHast.UI import workloader as wl
 from duHast.Utilities.Objects import result as res
 from duHast.Utilities.files_io import (
     is_back_up_file,
+    get_first_row_in_file_no_strip,
     get_file_size as files_io_get_file_size,
     FILE_SIZE_IN_KB,
 )
@@ -176,6 +177,7 @@ def _get_file_data_from_text_file(file_path):
     """
 
     files = []
+    row = None
 
     # if file is empty an empty list will be returned
     # also need to check whether this is a csv file...

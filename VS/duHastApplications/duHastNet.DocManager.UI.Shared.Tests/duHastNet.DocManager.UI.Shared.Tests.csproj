@@ -3,11 +3,13 @@
   <PropertyGroup>
     <TargetFramework>net8.0-windows</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <Nullable>annotations</Nullable>
 
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <Platforms>AnyCPU;x64</Platforms>
+    <!-- SQLitePCLRaw lists Alpine runtimes, which a Windows application never loads -->
+    <NoWarn>$(NoWarn);NETSDK1206</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,9 +29,9 @@
   <ItemGroup>
     <Using Include="NUnit.Framework" />
     <!-- utility dll reference -->
-    <Reference Include="Utils.25.0.1.1">
-      <HintPath>..\\..\\_References\\duHast\\Utils.25.0.1.1.dll</HintPath>
-      <Private>False</Private>
+    <Reference Include="Utils.25.0.1.2">
+      <HintPath>..\\..\\_References\\duHast\\Utils.25.0.1.2.dll</HintPath>
+      <Private>True</Private>
     </Reference>
   </ItemGroup>
 

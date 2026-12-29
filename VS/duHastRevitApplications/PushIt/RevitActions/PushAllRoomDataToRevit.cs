@@ -46,10 +46,16 @@ namespace duHastNet.PushIt.RevitActions
 
             foreach (var revitRoomInstance in revitRooms)
             {
+                // the element may have been deleted since the rooms were read
+                if (doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) is not FamilyInstance familyInstance)
+                {
+                    continue;
+                }
+
                 // check a pushed room ( id matches the room data model id )
                 if (roomsDataModel.Exists(x => x.Id.Value == revitRoomInstance.Id.Value))
                 {
-                    var room = roomsDataModel.Find(x => x.Id.Value == revitRoomInstance.Id.Value);
+                    var room = roomsDataModel.Find(x => x.Id.Value == revitRoomInstance.Id.Value)!;
 
                     // compare the two and if different update
                     // note: properties with RevitTakesPrecedenceAfterInitialPush are skipped
@@ -58,13 +64,13 @@ namespace duHastNet.PushIt.RevitActions
                     {
                         if (currentFamilyInstances.TryGetValue(revitRoomInstance.Id.Value, out (RoomDataModel, List<FamilyInstance>) value))
                         {
-                            value.Item2.Add(doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance);
+                            value.Item2.Add(familyInstance);
                         }
                         else
                         {
                             currentFamilyInstances[revitRoomInstance.Id.Value] = (
                                 room,
-                                [doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance]
+                                [familyInstance]
                             );
                         }
                     }
@@ -96,13 +102,13 @@ namespace duHastNet.PushIt.RevitActions
                     {
                         if (currentFamilyInstances.TryGetValue(revitRoomInstance.Id.Value, out (RoomDataModel, List<FamilyInstance>) value))
                         {
-                            value.Item2.Add(doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance);
+                            value.Item2.Add(familyInstance);
                         }
                         else
                         {
                             currentFamilyInstances[revitRoomInstance.Id.Value] = (
                                 parentRoom,
-                                [doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance]
+                                [familyInstance]
                             );
                         }
                     }
@@ -253,7 +259,7 @@ namespace duHastNet.PushIt.RevitActions
             }
 
             // get the revit rooms
-            List<duHastNet.PushIt.Models.RoomRevit> revitRooms = Utilities.Revit.FamilyGet.GetAllSupportedFamilies(
+            List<duHastNet.PushIt.Models.RoomRevit>? revitRooms = Utilities.Revit.FamilyGet.GetAllSupportedFamilies(
                 doc: doc,
                 revitDataModel: RevitModel,
                 supportedCategoryNames: RevitModel.GetEnabledCategoryNames(),
@@ -261,7 +267,7 @@ namespace duHastNet.PushIt.RevitActions
             );
 
             // check if any rooms were found in the model
-            if (revitRooms.Count == 0)
+            if (revitRooms == null || revitRooms.Count == 0)
             {
                 // no rooms available...nothing to push
                 // todo log error

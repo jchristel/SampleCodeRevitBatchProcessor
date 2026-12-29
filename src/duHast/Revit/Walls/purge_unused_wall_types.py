@@ -130,7 +130,7 @@ def get_unused_basic_wall_type_ids_to_purge(doc):
     # looks like a separate check is required whether any basic wall type is used in stacked wall type in model at this point
     # DOH! GetStackedWallMemberIds() is only available on wall element but not wallType. Why?
     available_type_count = len(get_all_basic_wall_type_ids(doc))
-    if len(ids) == available_type_count:
+    if ids and len(ids) == available_type_count:
         ids.pop(0)
     return ids
 
@@ -150,7 +150,7 @@ def get_unused_curtain_wall_type_ids_to_purge(doc):
 
     ids = get_used_unused_type_ids(doc, get_all_curtain_wall_type_ids, 0)
     available_type_count = len(get_all_curtain_wall_type_ids(doc))
-    if len(ids) == available_type_count:
+    if ids and len(ids) == available_type_count:
         ids.pop(0)
     return ids
 
@@ -201,6 +201,6 @@ def get_unused_stacked_wall_type_ids_to_purge(doc):
 
     ids = get_used_unused_type_ids(doc, get_all_stacked_wall_type_ids, 0)
     available_type_count = len(get_all_stacked_wall_type_ids(doc))
-    if len(ids) == available_type_count:
+    if ids and len(ids) == available_type_count:
         ids.pop(0)
     return ids

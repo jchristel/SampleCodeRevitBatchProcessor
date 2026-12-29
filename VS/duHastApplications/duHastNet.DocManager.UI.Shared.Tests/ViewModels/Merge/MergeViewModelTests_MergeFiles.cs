@@ -95,6 +95,57 @@ public class MergeViewModelTests_MergeFiles
 
     #endregion
 
+    #region Merge Tests
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task Merge_UpdatesTheDatabaseOnlyForFiledDocuments(bool moveFails)
+    {
+        var root = Path.Combine(Path.GetTempPath(), "merge-" + Guid.NewGuid().ToString("N"));
+        var incoming = Directory.CreateDirectory(Path.Combine(root, "incoming")).FullName;
+        var current = Directory.CreateDirectory(Path.Combine(root, "current")).FullName;
+        try
+        {
+            var settings = _currentFolderManager.Settings;
+            settings.IncomingFolderPath = incoming;
+            settings.CurrentFolderPath = current;
+            settings.SupersededFolderPath = Directory.CreateDirectory(Path.Combine(root, "superseded")).FullName;
+            settings.RevisionPrefix = "[";
+            settings.RevisionSuffix = "]";
+            settings.AddSupportedFileType(new SupportedFileType(".pdf", "pdf", null));
+            var document = new Document("DOC-1", "DOC-1") { Id = 1 };
+            _manager.AddDocument(document);
+            File.WriteAllText(Path.Combine(incoming, "DOC-1[B].pdf"), "new");
+            if (moveFails)
+            {
+                // a folder with the name of the file makes the move fail
+                Directory.CreateDirectory(Path.Combine(current, "DOC-1[B].pdf"));
+            }
+
+            _mockDocManagerApi.Setup(x => x.IsDatabaseReady()).Returns(true);
+            _mockDocManagerApi.Setup(x => x.GetRevisionsByDateAsync(It.IsAny<DateTime>()))
+                .ReturnsAsync(new List<Revision>());
+            _mockDocManagerApi.Setup(x => x.GetDocumentByIdAsync(1)).ReturnsAsync(document);
+
+            var viewModel = CreateViewModel();
+            viewModel.RevisionDate = DateTime.Today;
+            viewModel.RevisionDescription = "Issue";
+            _currentFolderManager.GetIncomingFilesMetadata(_manager.GetAllDocuments().ToList());
+
+            await viewModel.MergeDocumentsCommand.ExecuteAsync(null);
+
+            _mockDocManagerApi.Verify(
+                x => x.UpdateDocumentAsync(It.IsAny<Document>()),
+                moveFails ? Times.Never() : Times.Once());
+        }
+        finally
+        {
+            Directory.Delete(root, true);
+        }
+    }
+
+    #endregion
+
     #region ShowMergeLog Tests
 
     [Test]

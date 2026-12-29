@@ -54,7 +54,7 @@ namespace duHastNet.DocManager.Revit.Utilities
                         if (sheet.DocumentProperties.Exists(x => x.Name == setting.PropertyName))
                         {
                             var prop = sheet.DocumentProperties.Find(x => x.Name == setting.PropertyName);
-                            docNumber.Append(prop.Value);
+                            docNumber.Append(prop?.Value);
                         }
                     }
 

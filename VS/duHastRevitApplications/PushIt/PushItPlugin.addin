@@ -6,7 +6,7 @@
  <Text>PushIt</Text>
  <Description>Pushes room data into families</Description>
  <VisibilityMode>AlwaysVisible</VisibilityMode>
- <Assembly>"C:\Users\janchristel\Documents\GitHub\SampleCodeRevitBatchProcessor\VS\PushIt\bin\x64\Debug\PushIt.dll"</Assembly>
+ <Assembly>.\PushIt\PushIt.25.0.1.2.dll</Assembly>
  <AddInId>4a51487d-d8d8-4a41-b48c-4eb599169c15</AddInId>
  <VendorId>ADSK</VendorId>
  <VendorDescription>duHast</VendorDescription>

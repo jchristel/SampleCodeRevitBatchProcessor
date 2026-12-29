@@ -41,7 +41,7 @@ public interface IManager
     /// <summary>
     /// Gets or sets the cloud document manager
     /// </summary>
-    Models.CloudDocManager.CloudDocumentManager? CloudDocManager { get; set; }
+    Models.CloudDocManager.CloudDocumentManager CloudDocManager { get; set; }
 
     #endregion
 

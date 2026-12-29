@@ -35,8 +35,8 @@ namespace duHastNet.PushIt.RevitActions
         public ViewModels.RoomsMainViewModel RoomsMainViewModel => _roomsMainViewModel;
 
         //current set or push it mock rooms
-        private List<RoomRevit> _roomsData;
-        public List<RoomRevit> CurrentMockRoomsData { get { return _roomsData; } }
+        private List<RoomRevit>? _roomsData;
+        public List<RoomRevit>? CurrentMockRoomsData { get { return _roomsData; } }
 
         public (string messageAction, Utils.WPF.Stores.MessageTypes messageActionType) Execute(Document doc)
         {
@@ -67,7 +67,7 @@ namespace duHastNet.PushIt.RevitActions
                     // check if the room is marked as new
                     if (duHastNet.PushIt.Utilities.PushModeUtils.IsNewRoomMode(room.Id.Value))
                     {
-                        if (!newRoomsInModel.TryGetValue(room.Id.Value, out List<RoomRevit> value))
+                        if (!newRoomsInModel.TryGetValue(room.Id.Value, out var value))
                         {
                             value = [];
                             // add the room to the data model

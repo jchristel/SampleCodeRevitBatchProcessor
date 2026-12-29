@@ -106,7 +106,7 @@ namespace duHastNet.UI.PDFDWGExporterSelectionUI.ViewModels
         /// </summary>
         private void ValidatePrintSetName()
         {
-            var name = _printSetName?.Trim();
+            var name = PrintSetName?.Trim();
 
             // Clear previous errors
             _errorsViewModel.ClearErrors(nameof(PrintSetName));
@@ -168,7 +168,7 @@ namespace duHastNet.UI.PDFDWGExporterSelectionUI.ViewModels
         /// </summary>
         private bool CanExecuteCreate()
         {
-            return !HasErrors && !string.IsNullOrWhiteSpace(_printSetName);
+            return !HasErrors && !string.IsNullOrWhiteSpace(PrintSetName);
         }
 
         /// <summary>

@@ -61,13 +61,12 @@ def get_all_dwg_export_options(doc):
     :rtype: list
     """
 
-    # Get the export options for the specified setup name
-    dwg_export_options = DWGExportOptions.GetPredefinedOptions(doc)
-
-    # Get the export option names
     setup_names = BaseExportOptions.GetPredefinedSetupNames(doc)
 
-    return dwg_export_options
+    return [
+        DWGExportOptions.GetPredefinedOptions(doc, setup_name)
+        for setup_name in setup_names
+    ]
 
 def get_dwg_export_option_by_name(doc, dwg_export_option_name):
     """

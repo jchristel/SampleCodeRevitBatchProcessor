@@ -88,7 +88,7 @@ class LineStylePurgeModifier(ModifierBase):
             self.debug_log.append(
                 "deleted is not a List[ElementId]: {}".format(deleted)
             )
-            raise TypeError("deleted must be a List[ElementId]:".format(deleted))
+            raise TypeError("deleted must be a List[ElementId]: {}".format(deleted))
 
         # should be exactly two ids
         if len(deleted) != 2:

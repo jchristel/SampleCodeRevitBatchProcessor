@@ -42,7 +42,7 @@ namespace duHastNet.PushIt.ViewModels
         /// <summary>
         /// Dictionary containing custom default values for specific columns
         /// </summary>
-        private Dictionary<string, Func<RoomsDataGridViewModel, object>> _columnDefaults;
+        private Dictionary<string, Func<RoomsDataGridViewModel, object>> _columnDefaults = null!;
 
         /// <summary>
         /// Dictionary containing custom default values for specific columns
@@ -55,7 +55,7 @@ namespace duHastNet.PushIt.ViewModels
         /// <summary>
         /// maps column ids to display names
         /// </summary>
-        private Dictionary<string, string> _columnIdToParameterNameLookUp;
+        private Dictionary<string, string> _columnIdToParameterNameLookUp = null!;
         public Dictionary<string, string> ColumnIdToParameterNameLookUp
         {
             get => _columnIdToParameterNameLookUp;
@@ -98,10 +98,10 @@ namespace duHastNet.PushIt.ViewModels
         }
 
         //field to store the selected room from the revit data model
-        private Models.RoomDataModel _selectedRoom;
+        private Models.RoomDataModel? _selectedRoom;
 
         //property to get the selected room from the revit data model
-        public Models.RoomDataModel SelectedRoom
+        public Models.RoomDataModel? SelectedRoom
         {
             set
             {
@@ -212,9 +212,9 @@ namespace duHastNet.PushIt.ViewModels
         {
             Data.Clear();
 
-            if (RevitDataModel?.GetAllRooms() == null || RevitDataModel?.GetAllRooms().Count == 0) return;
+            if (RevitDataModel?.GetAllRooms() is not { Count: > 0 } rooms) return;
 
-            foreach (var roomEntry in RevitDataModel.GetAllRooms())
+            foreach (var roomEntry in rooms)
             {
                 try
                 {
@@ -257,7 +257,7 @@ namespace duHastNet.PushIt.ViewModels
         /// </summary>
         /// <param name="sender"></param>
         /// <param name="e"></param>
-        private void Model_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        private void Model_PropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             // check which property changed in the underlying model
             switch (e.PropertyName)
@@ -387,7 +387,7 @@ namespace duHastNet.PushIt.ViewModels
         {
 
             // Check if we have a custom default for this column
-            if (ColumnDefaults.TryGetValue(columnDef.PropertyName, out Func<RoomsDataGridViewModel, object> defaultValueFunc))
+            if (ColumnDefaults.TryGetValue(columnDef.PropertyName, out var defaultValueFunc))
             {
                 return defaultValueFunc(this);
             }
@@ -428,7 +428,7 @@ namespace duHastNet.PushIt.ViewModels
                     }
                     else
                     {
-                        var columnNameDefault = Constants.ColumnRoomsInfo.TryGetValue(columnId, out string displayName) ? displayName : null;
+                        var columnNameDefault = Constants.ColumnRoomsInfo.TryGetValue(columnId, out var displayName) ? displayName : null;
                         if (columnNameDefault != null)
                         {
                             // add the id not the display value!
@@ -456,9 +456,9 @@ namespace duHastNet.PushIt.ViewModels
 
         }
 
-        public string FindColumnNameById(string id)
+        public string? FindColumnNameById(string id)
         {
-            return _columnIdToParameterNameLookUp.TryGetValue(id, out string displayName) ? displayName : null;
+            return _columnIdToParameterNameLookUp.TryGetValue(id, out var displayName) ? displayName : null;
         }
         #endregion
 

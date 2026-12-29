@@ -49,7 +49,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
             }
 
             // Deserialize the JSON string into a list of DocumentSetting objects
-            List<DocumentSetting> deserializedSettings = JsonConvert.DeserializeObject<List<DocumentSetting>>(settingsString);
+            List<DocumentSetting>? deserializedSettings = JsonConvert.DeserializeObject<List<DocumentSetting>>(settingsString);
 
             // Check if the deserialization was successful and if there are any settings
             if (deserializedSettings != null && deserializedSettings.Count > 0)
@@ -104,9 +104,9 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
             }
 
             // Deserialise the outer dictionary
-            Dictionary<string, string> dictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(builderDictionaryString);
+            Dictionary<string, string>? dictionary = JsonConvert.DeserializeObject<Dictionary<string, string>>(builderDictionaryString);
 
-            if (dictionary == null || !dictionary.TryGetValue(propertyKey, out string bareArrayString))
+            if (dictionary == null || !dictionary.TryGetValue(propertyKey, out var bareArrayString))
             {
                 // Key not present — return empty collection
                 return [];
@@ -137,7 +137,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
             ObservableCollection<DocumentSetting> settings)
         {
             // Deserialise the existing dictionary, or start with an empty one
-            Dictionary<string, string> dictionary = string.IsNullOrEmpty(builderDictionaryString)
+            Dictionary<string, string>? dictionary = string.IsNullOrEmpty(builderDictionaryString)
                 ? []
                 : JsonConvert.DeserializeObject<Dictionary<string, string>>(builderDictionaryString) ?? [];
 

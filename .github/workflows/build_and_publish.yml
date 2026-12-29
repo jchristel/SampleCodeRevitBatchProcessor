@@ -25,9 +25,22 @@ jobs:
     
     - name: Determine package details from branch
       id: branch-check
+      env:
+        TAG_NAME: ${{ github.event.release.tag_name }}
+        TARGET: ${{ github.event.release.target_commitish }}
       run: |
-        # Get the branch that the release was created from
-        BRANCH_NAME=$(git branch -r --contains ${{ github.event.release.tag_name }} | grep -v HEAD | head -1 | sed 's/.*\///')
+        # The release can be contained in several branches, for instance after a new one
+        # has been started from another: take the release target, or else the only
+        # supported branch which contains the tag.
+        SUPPORTED=$(git branch -r --contains "$TAG_NAME" --format='%(refname:short)' | sed 's#^origin/##' | grep -xE 'net48DuHast|net8DuHast' || true)
+        if grep -qxF "$TARGET" <<< "$SUPPORTED"; then
+          BRANCH_NAME="$TARGET"
+        elif [[ $(grep -c . <<< "$SUPPORTED") == 1 ]]; then
+          BRANCH_NAME="$SUPPORTED"
+        else
+          echo "Error: cannot tell the release branch. Target: $TARGET, supported branches containing the tag: ${SUPPORTED:-none}"
+          exit 1
+        fi
         echo "Release created from branch: $BRANCH_NAME"
         
         # Determine package name and environment based on branch

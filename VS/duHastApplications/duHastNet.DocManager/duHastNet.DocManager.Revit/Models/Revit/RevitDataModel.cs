@@ -32,7 +32,7 @@ namespace duHastNet.DocManager.Revit.Models.Revit
         private RevitSheetContainer _revitSheetContainer;
         private RevitRevisionContainer _revitRevisionContainer;
 
-        private duHastNet.Utils.Logging.SimpleLogger _logger;
+        private duHastNet.Utils.Logging.SimpleLogger? _logger;
 
         /// <summary>
         /// Builder settings keyed by document property key (e.g. "DocumentNumber", "DocumentName").

@@ -11,6 +11,8 @@
 	<AssemblyVersion>1.2.0.0</AssemblyVersion>
 	<FileVersion>1.2.0.0</FileVersion>
 	<Version>1.2.0</Version>
+    <!-- SQLitePCLRaw lists Alpine runtimes, which a Windows application never loads -->
+    <NoWarn>$(NoWarn);NETSDK1206</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -59,6 +59,13 @@ public partial class DocManagerApi
                 return SetupResult.CreateFailure($"Database file already exists: {config.DatabasePath}");
             }
 
+            // the file of an open database cannot be deleted
+            if (_databaseService != null &&
+                string.Equals(_databaseService.DatabasePath, config.DatabasePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _databaseService.Close();
+            }
+
             // Delete existing file if overwrite is enabled
             if (File.Exists(config.DatabasePath) && config.OverwriteExisting)
             {

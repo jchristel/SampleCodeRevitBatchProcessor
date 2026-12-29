@@ -77,7 +77,13 @@ namespace duHastNet.PushIt.RevitActions
 
             foreach (var revitRoomInstance in revitRooms)
             {
-                staleFamilyInstances.Add(doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance);
+                // the element may have been deleted since the rooms were read
+                if (doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) is not FamilyInstance familyInstance)
+                {
+                    continue;
+                }
+
+                staleFamilyInstances.Add(familyInstance);
             }
 
             AddMessage($"Wiping {staleFamilyInstances.Count} family instances.", Utils.WPF.Stores.MessageTypes.Information);

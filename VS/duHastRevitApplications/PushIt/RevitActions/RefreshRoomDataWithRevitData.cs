@@ -34,7 +34,7 @@ namespace duHastNet.PushIt.RevitActions
         public ViewModels.RoomsMainViewModel RoomsMainViewModel => _roomsMainViewModel;
 
         //current set or push it mock rooms
-        private List<RoomRevit> _roomsData;
+        private List<RoomRevit>? _roomsData;
 
         public (string messageAction, Utils.WPF.Stores.MessageTypes messageActionType) Execute(Document doc)
         {
@@ -154,7 +154,7 @@ namespace duHastNet.PushIt.RevitActions
         public RefreshRoomDataWithRevitData(
             RevitDataModel revitModel,
             ViewModels.RoomsMainViewModel roomsMainViewModel,
-            List<Models.RoomRevit> revitMockRooms = null)
+            List<Models.RoomRevit>? revitMockRooms = null)
         {
             RevitModel = revitModel;
             _roomsMainViewModel = roomsMainViewModel;

@@ -84,7 +84,11 @@ def get_all_spot_elevation_symbols_in_model(doc):
     :rtype: Autodesk.Revit.DB.FilteredElementCollector
     """
 
-    col = FilteredElementCollector(doc).OfCategory(BuiltInCategory.OST_SpotElevSymbols)
+    col = (
+        FilteredElementCollector(doc)
+        .OfCategory(BuiltInCategory.OST_SpotElevSymbols)
+        .WhereElementIsElementType()
+    )
     return col
 
 

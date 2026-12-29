@@ -219,19 +219,19 @@ public partial class NewDocumentRowViewModel : ObservableObject
         }
 
         // Find the revision prefix position
-        int revisionPrefixIndex = OriginalFileNameWithoutExtension.IndexOf(revisionPrefix);
+        int revisionPrefixIndex = OriginalFileNameWithoutExtension.IndexOf(revisionPrefix!);
 
         // Extract document number (everything before revision prefix)
         string documentNumberPart = OriginalFileNameWithoutExtension[..revisionPrefixIndex].Trim();
 
         // Find the revision suffix position (after the prefix)
-        int revisionSuffixIndex = OriginalFileNameWithoutExtension.IndexOf(revisionSuffix, revisionPrefixIndex);
+        int revisionSuffixIndex = OriginalFileNameWithoutExtension.IndexOf(revisionSuffix!, revisionPrefixIndex);
 
         // Extract document name (everything after revision suffix)
         string documentNamePart = string.Empty;
         if (revisionSuffixIndex >= 0 && revisionSuffixIndex < OriginalFileNameWithoutExtension.Length - 1)
         {
-            documentNamePart = OriginalFileNameWithoutExtension[(revisionSuffixIndex + revisionSuffix.Length)..].Trim();
+            documentNamePart = OriginalFileNameWithoutExtension[(revisionSuffixIndex + revisionSuffix!.Length)..].Trim();
         }
 
         // Apply document number modifier if present

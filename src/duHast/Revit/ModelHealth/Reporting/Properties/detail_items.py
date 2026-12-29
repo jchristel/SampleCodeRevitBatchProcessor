@@ -61,7 +61,7 @@ def get_number_of_filled_regions(doc):
     """
     number = FAILED_TO_RETRIEVE_VALUE
     try:
-        number = len(get_filled_regions_in_model(doc))
+        number = len(list(get_filled_regions_in_model(doc)))
     except Exception as e:
         raise ValueError("Failed to get number of filled regions: {}".format(e))
     return number

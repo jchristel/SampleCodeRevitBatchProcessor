@@ -30,7 +30,7 @@ namespace duHastNet.PushIt.Utilities.Revit
     public static class RevitRoomObjectsConverter
     {
 
-        public static Models.RoomRevit ConvertSingleFamilyToRevitRoom(
+        public static Models.RoomRevit? ConvertSingleFamilyToRevitRoom(
             FamilyInstance familyInstance,
             List<Models.RoomDataProperty> parametersRequired,
             Dictionary<string, ElementId> sharedParameterIdsByGUIDs
@@ -40,7 +40,8 @@ namespace duHastNet.PushIt.Utilities.Revit
             IList<Parameter> parameters = familyInstance.GetOrderedParameters();
 
             //their definetly should be one....
-            var idParameter = parametersRequired.Find(x=>x.IsUniqueId==true);
+            var idParameter = parametersRequired.Find(x=>x.IsUniqueId==true)
+                ?? throw new InvalidOperationException("The data model has no id property.");
 
             // get the id value
             string id_value = duHastNet.RevitUtils.Parameters.SharedParaUtils.GetSharedParameterValueFromElementByElementId(familyInstance, sharedParameterIdsByGUIDs[idParameter.ParameterGUID]);
@@ -120,8 +121,8 @@ namespace duHastNet.PushIt.Utilities.Revit
             Models.RoomRevit revitRoom = new(
                 id: IdProperty,
                 properties: properties,
-                designSet: designSetAndOptionData[duHastNet.RevitUtils.DesignSetAndOptions.DesignSetAndOptionDefaultNames.DESIGN_SET_NAME].ToString(),
-                designOption: designSetAndOptionData[duHastNet.RevitUtils.DesignSetAndOptions.DesignSetAndOptionDefaultNames.DESIGN_OPTION_NAME].ToString(),
+                designSet: designSetAndOptionData[duHastNet.RevitUtils.DesignSetAndOptions.DesignSetAndOptionDefaultNames.DESIGN_SET_NAME].ToString() ?? string.Empty,
+                designOption: designSetAndOptionData[duHastNet.RevitUtils.DesignSetAndOptions.DesignSetAndOptionDefaultNames.DESIGN_OPTION_NAME].ToString() ?? string.Empty,
                 designOptionIsPrimary: (bool)designSetAndOptionData[duHastNet.RevitUtils.DesignSetAndOptions.DesignSetAndOptionDefaultNames.DESIGN_OPTION_IS_PRIMARY],
                 familyInstance.Id.Value);
 
@@ -151,7 +152,7 @@ namespace duHastNet.PushIt.Utilities.Revit
                 try
                 {
                     // create a new revit room
-                    Models.RoomRevit revitRoom = ConvertSingleFamilyToRevitRoom(familyInstance, parametersRequired, sharedParameterIdsByGUIDs);
+                    Models.RoomRevit? revitRoom = ConvertSingleFamilyToRevitRoom(familyInstance, parametersRequired, sharedParameterIdsByGUIDs);
 
                     // ignore if revit room is null
                     if (revitRoom == null)

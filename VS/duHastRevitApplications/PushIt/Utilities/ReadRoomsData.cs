@@ -37,7 +37,7 @@ namespace duHastNet.PushIt.Utilities
         /// <summary>
         /// get the header rows from the file as properties
         /// </summary>
-        public static List<RoomDataProperty> GetRoomsDataHeaderRows(string filePath, int headerRowsCount = 5)
+        public static List<RoomDataProperty>? GetRoomsDataHeaderRows(string filePath, int headerRowsCount = 5)
         {
             List<List<string>> headerRows = [];
 
@@ -99,7 +99,7 @@ namespace duHastNet.PushIt.Utilities
         }
 
 
-        public static List<Models.RoomDataModel> GetRoomsData(string filePath, int rowsToSkip = 5)
+        public static List<Models.RoomDataModel>? GetRoomsData(string filePath, int rowsToSkip = 5)
         {
             // read data from comma separated file
             List<Models.RoomDataModel> roomsData = [];
@@ -149,7 +149,7 @@ namespace duHastNet.PushIt.Utilities
                 while (csv.Read())
                 {
                     var properties = new List<RoomDataProperty>();
-                    for (int i = 1; i < csv.HeaderRecord.Length; i++)
+                    for (int i = 1; i < csv.HeaderRecord!.Length; i++)
                     {
                         bool revitTakesPrecedence = false;
                         if (header5 != null && i < header5.Length)
@@ -159,7 +159,7 @@ namespace duHastNet.PushIt.Utilities
                             name: header1[i],
                             parameterGUID: header2[i],
                             parameterName: "",
-                            value: csv.GetField(i),
+                            value: csv.GetField(i) ?? string.Empty,
                             showInUI: bool.Parse(header4[i].ToLower()),
                             isReadOnly: bool.Parse(header3[i].ToLower()),
                             isUniqueId: false,
@@ -177,7 +177,7 @@ namespace duHastNet.PushIt.Utilities
                             name: header1[0],
                             parameterGUID: header2[0],
                             parameterName: "",
-                            value: csv.GetField(0),
+                            value: csv.GetField(0) ?? string.Empty,
                             showInUI: bool.Parse(header4[0].ToLower()),
                             isReadOnly: bool.Parse(header3[0].ToLower()),
                             isUniqueId: true,

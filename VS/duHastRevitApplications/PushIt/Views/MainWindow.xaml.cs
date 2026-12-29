@@ -40,7 +40,7 @@ namespace duHastNet.PushIt.Views
 
         }
 
-        private void MainWindow_Closing(object sender, System.ComponentModel.CancelEventArgs e)
+        private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
             if (DataContext is Utils.WPF.Interfaces.ICloseable closeable)
             {

@@ -19,7 +19,7 @@ class CustomStreamHandler(logging.StreamHandler):
     """
 
     def __init__(self, custom_function, *args, **kwargs):
-        super().__init__(*args, **kwargs)
+        super(CustomStreamHandler, self).__init__(*args, **kwargs)
         self.custom_function = custom_function
 
     def emit(self, record):

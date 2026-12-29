@@ -56,6 +56,7 @@ public class SettingsService : ISettingsService
             NullValueHandling = NullValueHandling.Ignore,
             ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new SettingsTypeBinder(),
             PreserveReferencesHandling = PreserveReferencesHandling.Objects
         };
 
@@ -86,6 +87,7 @@ public class SettingsService : ISettingsService
             NullValueHandling = NullValueHandling.Ignore,
             ReferenceLoopHandling = ReferenceLoopHandling.Ignore,
             TypeNameHandling = TypeNameHandling.Auto,
+            SerializationBinder = new SettingsTypeBinder(),
             PreserveReferencesHandling = PreserveReferencesHandling.Objects
         };
 

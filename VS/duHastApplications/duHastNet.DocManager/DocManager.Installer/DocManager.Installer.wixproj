@@ -7,7 +7,7 @@
       dotnet build VS/duHastApplications/duHastNet.DocManager/DocManager.Installer -c Release -p:InstallerVersion=1.2.3
 
     The build publishes the Standalone app (framework dependent, win-x64) and packages the published files.
-    The MSI ends up in bin\x64\Release\en-US\ .
+    The MSI ends up in bin\Release\ .
 
     InstallerVersion: major.minor.build (numbers only). Default: the Version of the Standalone project.
     The published app gets the same version, so there is one version number per installer.
@@ -15,6 +15,8 @@
 
   <PropertyGroup>
     <InstallerPlatform>x64</InstallerPlatform>
+    <!-- expected: Package.wxs lets a setup replace one of the same version -->
+    <SuppressIces>ICE61</SuppressIces>
     <StandaloneProject>$(MSBuildThisFileDirectory)..\duHastNet.DocManager.Standalone\duHastNet.DocManager.Standalone.csproj</StandaloneProject>
     <InstallerVersion Condition="'$(InstallerVersion)' == ''">$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText($(StandaloneProject))), '&lt;Version&gt;([0-9.]+)&lt;/Version&gt;').Groups[1].Value)</InstallerVersion>
     <OutputName>DocManager-$(InstallerVersion)-x64</OutputName>

@@ -241,10 +241,22 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                 10
             );
 
-            // Step 3: Update database with documents of green and yellow status
+            // Files are moved first, so the database and the cloud metadata only ever
+            // describe documents which really were filed. Do not move anything if the
+            // database could not be updated afterwards.
+            if (!_docManagerApi.IsDatabaseReady())
+            {
+                _messageStore.EnqueueMessage("Database connection not available.", MessageTypes.Error);
+                return;
+            }
+
+            // Step 3: Move incoming files into their target locations
+            await MergeFilesAsync();
+
+            // Step 4: Update database with the documents which were filed
             bool databaseUpdateSuccessful = await UpdateDatabaseAsync();
 
-            // Step 3.5: Reload Manager after database update to reflect changes
+            // Step 4.5: Reload Manager after database update to reflect changes
             if (databaseUpdateSuccessful)
             {
                 var reloadResult = await _docManagerApi.ReloadDataIntoManagerAsync(_manager);
@@ -256,14 +268,11 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                 }
             }
 
-            // Step 4: Export metadata to cloud provider (if enabled and database update was successful)
+            // Step 5: Export metadata to cloud provider (if enabled and database update was successful)
             if (databaseUpdateSuccessful)
             {
                 await ExportMetadataAsync();
             }
-
-            // Step 5: Merge incoming files with red and yellow status into their target locations
-            await MergeFilesAsync();
 
             // Step 6: Show merge log dialog with all process messages
             ShowMergeLog();

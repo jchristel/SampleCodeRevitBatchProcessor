@@ -234,9 +234,9 @@ namespace duHastNet.UI.PDFDWGExporterUI.ViewModels
             get
             {
                 if (_dvAvailableParameters == null) return null;
-                if (_selectedIndexAvailableParameters >= 0 && _selectedIndexAvailableParameters < _dvAvailableParameters.Count)
+                if (SelectedIndexAvailableParameters >= 0 && SelectedIndexAvailableParameters < _dvAvailableParameters.Count)
                 {
-                    var selectedRow = _dvAvailableParameters[_selectedIndexAvailableParameters].Row;
+                    var selectedRow = _dvAvailableParameters[SelectedIndexAvailableParameters].Row;
                     return selectedRow[_columnNameAvailableProperties].ToString();
                 }
                 return null;
@@ -532,9 +532,9 @@ namespace duHastNet.UI.PDFDWGExporterUI.ViewModels
         {
             SynchronizeDocumentNameTable();
 
-            if (_selectedIndexDocumentNameSetting >= 0 && _selectedIndexDocumentNameSetting < _dvDocumentSettings.Count)
+            if (SelectedIndexDocumentNameSetting >= 0 && SelectedIndexDocumentNameSetting < _dvDocumentSettings.Count)
             {
-                var selectedRow = _dvDocumentSettings[_selectedIndexDocumentNameSetting].Row;
+                var selectedRow = _dvDocumentSettings[SelectedIndexDocumentNameSetting].Row;
                 var parameterName = selectedRow[_columnNameRuleParameter].ToString();
                 foreach (Utils.DocumentSetting documentSetting in _documentSettingsDictionary[SelectedDocumentType])
                 {

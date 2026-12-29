@@ -1,0 +1,30 @@
+name: Test .NET projects
+
+# Runs the DocManager unit tests. They need no Revit.
+on:
+  pull_request:
+    paths:
+      - 'VS/**'
+      - '.github/workflows/test_vs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '8.0.x'
+
+    - name: Core tests
+      run: dotnet test VS/duHastApplications/duHastNet.DocManager.Core.Tests -c Release
+
+    - name: UI tests
+      run: dotnet test VS/duHastApplications/duHastNet.DocManager.UI.Shared.Tests -c Release

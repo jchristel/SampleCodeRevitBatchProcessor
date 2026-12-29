@@ -33,9 +33,9 @@ namespace duHastNet.PushIt.Models
         public Models.CategoryDataModelContainer _categoriesContainer;
         public Models.ParameterDataModelContainer _parameterDataContainer;
         private readonly Models.AvailableParameterContainer _availableParameterContainer;
-        private Models.Settings _settings;
+        private Models.Settings _settings = null!;
 
-        private Utils.Logging.SimpleLogger _logger;
+        private Utils.Logging.SimpleLogger? _logger;
         private string _revitDocumentTitle = string.Empty;
 
         // ── Startup messages ──────────────────────────────────────────────────
@@ -114,7 +114,7 @@ namespace duHastNet.PushIt.Models
             }
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
         protected void OnPropertyChanged(string propertyName)
         {

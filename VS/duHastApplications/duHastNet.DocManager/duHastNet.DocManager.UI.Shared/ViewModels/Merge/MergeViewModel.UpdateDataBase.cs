@@ -53,16 +53,18 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                 return false;
             }
 
-            // Filter documents for database update (green and yellow status only)
+            // Filter documents for database update: green and yellow status, and filed
+            var filed = GetFiledDocumentPaths();
             var documentsToUpdate = DocumentMatchViewModel.MatchedDocuments
-                .Where(d => d.MatchStatus == DocumentMatchStatus.Ok ||
-                            d.MatchStatus == DocumentMatchStatus.WarningRevisionNotSequential)
+                .Where(d => (d.MatchStatus == DocumentMatchStatus.Ok ||
+                             d.MatchStatus == DocumentMatchStatus.WarningRevisionNotSequential) &&
+                            filed.ContainsKey(d.IncomingFilePath))
                 .ToList();
 
             if (!documentsToUpdate.Any())
             {
                 _messageStore.EnqueueMessage(
-                    "No documents with green or yellow status to update.",
+                    "No filed documents to update in the database.",
                     MessageTypes.Warning, dismissAfterSeconds: 20);
                 return false;
             }

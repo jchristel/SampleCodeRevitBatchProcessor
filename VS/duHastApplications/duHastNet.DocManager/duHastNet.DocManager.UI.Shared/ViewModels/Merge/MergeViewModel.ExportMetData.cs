@@ -94,10 +94,12 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                 return;
             }
 
-            // Get documents that were updated (green and yellow status)
+            // Get documents that were updated (green and yellow status, and filed)
+            var filed = GetFiledDocumentPaths();
             var documentsToExport = DocumentMatchViewModel.MatchedDocuments
-                .Where(d => d.MatchStatus == DocumentMatchStatus.Ok ||
-                            d.MatchStatus == DocumentMatchStatus.WarningRevisionNotSequential)
+                .Where(d => (d.MatchStatus == DocumentMatchStatus.Ok ||
+                             d.MatchStatus == DocumentMatchStatus.WarningRevisionNotSequential) &&
+                            filed.ContainsKey(d.IncomingFilePath))
                 .ToList();
 
             if (documentsToExport.Count == 0)
@@ -131,7 +133,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                     }
                 }
                 
-                // Store the incoming file path for this document
+                // Store where the file now is
                 if (!string.IsNullOrWhiteSpace(matchedDoc.IncomingFilePath))
                 {
                     if (!filePathsByDocumentId.TryGetValue(docId, out List<string>? value))
@@ -140,7 +142,7 @@ public partial class MergeViewModel : AppViewModelBase, IActivatable
                         filePathsByDocumentId[docId] = value;
                     }
 
-                    value.Add(matchedDoc.IncomingFilePath);
+                    value.Add(filed[matchedDoc.IncomingFilePath]);
                 }
             }
 

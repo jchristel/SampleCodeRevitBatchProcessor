@@ -58,7 +58,7 @@ namespace duHastNet.DocManager.Core.Models
         /// <summary>
         /// Cloud document manager for metadata mapping and upload configuration
         /// </summary>
-        public CloudDocumentManager? CloudDocManager
+        public CloudDocumentManager CloudDocManager
         {
             get => _cloudDocManager;
             set => _cloudDocManager = value;

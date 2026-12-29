@@ -87,7 +87,7 @@ class RoomSeparationLinesPurgeModifier(ModifierBase):
             self.debug_log.append(
                 "modified is not a List[ElementId]: {}".format(modified)
             )
-            raise TypeError("deleted must be a List[ElementId]:".format(modified))
+            raise TypeError("deleted must be a List[ElementId]: {}".format(modified))
 
         
         # remove any other modellines from modified list
@@ -139,7 +139,7 @@ class RoomSeparationLinesPurgeModifier(ModifierBase):
             self.debug_log.append(
                 "modified is not a List[ElementId]: {}".format(deleted)
             )
-            raise TypeError("deleted must be a List[ElementId]:".format(deleted))
+            raise TypeError("deleted must be a List[ElementId]: {}".format(deleted))
         
         # check if 2 elements got deleted..one is a model line and the other is <other> object
         # if so, remove the model line from the list

@@ -129,7 +129,7 @@ def _get_property_values_as_list(properties, property_keys):
     :rtype: list[str]
     """
 
-    # build a name→value lookup once so we don't scan the list repeatedly
+    # build a name to value lookup once so we don't scan the list repeatedly
     props_dict = {p.name: p.value for p in properties}
     values = []
     for property_key in property_keys:

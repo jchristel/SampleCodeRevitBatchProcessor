@@ -34,6 +34,7 @@ This helper function expect a folder containing rename directive files. For form
 # import clr
 # import System
 
+from duHast.Revit.Family import family_functions as rFamFunctions
 from duHast.Utilities.Objects.result import Result
 from duHast.Revit.Family.Utility import family_rename_types_utils as rFamRenameUtils
 from duHast.Revit.Family.Data.Objects.family_base_data_processor_defaults  import NESTING_SEPARATOR
@@ -216,7 +217,7 @@ def rename_loaded_family_types(doc, directory_path):
     if rename_directives_result.status:
         rename_directives = rename_directives_result.result
         # get all family in file
-        families = get_name_and_category_to_family_dict(doc)
+        families = rFamFunctions.get_name_and_category_to_family_dict(doc)
         # check if any families are loaded
         if len(families) > 0:
             # rename files as per directives

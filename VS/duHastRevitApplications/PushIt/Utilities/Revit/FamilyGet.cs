@@ -17,7 +17,7 @@ namespace duHastNet.PushIt.Utilities.Revit
         /// <param name="supportedCategoryNames"></param>
         /// <param name="AddMessage"></param>
         /// <returns></returns>
-        public static List<duHastNet.PushIt.Models.RoomRevit> GetAllSupportedFamilies(
+        public static List<duHastNet.PushIt.Models.RoomRevit>? GetAllSupportedFamilies(
             Document doc,
             Models.RevitDataModel revitDataModel,
             List<string> supportedCategoryNames,

@@ -247,7 +247,7 @@ def save_as(
     except Exception as e:
         return_value.update_sep(
             False,
-            "Failed to save revit file to new location; {} with exception: ".format(
+            "Failed to save revit file to new location: {} with exception: {}".format(
                 new_file_name, e
             ),
         )

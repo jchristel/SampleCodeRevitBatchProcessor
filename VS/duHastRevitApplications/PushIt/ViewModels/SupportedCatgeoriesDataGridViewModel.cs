@@ -41,7 +41,7 @@ namespace duHastNet.PushIt.ViewModels
         /// <summary>
         /// Dictionary containing custom default values for specific columns
         /// </summary>
-        private Dictionary<string, Func<SupportedCatgeoriesDataGridViewModel, object>> _columnDefaults;
+        private Dictionary<string, Func<SupportedCatgeoriesDataGridViewModel, object>> _columnDefaults = null!;
 
         /// <summary>
         /// Dictionary containing custom default values for specific columns
@@ -93,9 +93,9 @@ namespace duHastNet.PushIt.ViewModels
         {
             Data.Clear();
 
-            if (RevitDataModel?.GetAllCategories() == null || RevitDataModel?.GetAllCategories().Count == 0) return;
+            if (RevitDataModel?.GetAllCategories() is not { Count: > 0 } categories) return;
 
-            foreach (var availableCategory in RevitDataModel.GetAllCategories())
+            foreach (var availableCategory in categories)
             {
                 try
                 {
@@ -187,7 +187,7 @@ namespace duHastNet.PushIt.ViewModels
         {
 
             // Check if we have a custom default for this column
-            if (ColumnDefaults.TryGetValue(columnDef.PropertyName, out Func<SupportedCatgeoriesDataGridViewModel, object> defaultValueFunc))
+            if (ColumnDefaults.TryGetValue(columnDef.PropertyName, out var defaultValueFunc))
             {
                 return defaultValueFunc(this);
             }
@@ -245,9 +245,8 @@ namespace duHastNet.PushIt.ViewModels
         public void SyncGridDataToUnderlyingModel()
         {
 
-            if (RevitDataModel?.GetAllCategories() == null || RevitDataModel?.GetAllCategories().Count == 0 || Data == null) return;
+            if (RevitDataModel?.GetAllCategories() is not { Count: > 0 } supportedCategories || Data == null) return;
 
-            var supportedCategories = RevitDataModel.GetAllCategories();
             var enabledColumnId = Models.Constants.ColumnHeaderCategoriesIsEnabled.Replace(" ", "");
 
             for (int i = 0; i < Data.Count && i < supportedCategories.Count; i++)
@@ -256,7 +255,7 @@ namespace duHastNet.PushIt.ViewModels
                 var supportedCategory = supportedCategories[i];
 
                 // Sync the export/selection status
-                if (gridRow.Values.TryGetValue(enabledColumnId, out object gridValue))
+                if (gridRow.Values.TryGetValue(enabledColumnId, out var gridValue))
                 {
                     if (gridValue is bool isSelected)
                     {
@@ -317,7 +316,7 @@ namespace duHastNet.PushIt.ViewModels
         /// <summary>
         /// Handles property changes in grid rows and syncs to underlying model
         /// </summary>
-        private void OnGridRowPropertyChanged(object sender, PropertyChangedEventArgs e)
+        private void OnGridRowPropertyChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (sender is DynamicRowData row && e.PropertyName != null)
             {
@@ -331,7 +330,7 @@ namespace duHastNet.PushIt.ViewModels
                     var enabledColumnId = Models.Constants.ColumnHeaderCategoriesIsEnabled.Replace(" ", "");
                     if (e.PropertyName == enabledColumnId || e.PropertyName == "Values")
                     {
-                        if (row.Values.TryGetValue(enabledColumnId, out object value) && value is bool isSelected)
+                        if (row.Values.TryGetValue(enabledColumnId, out var value) && value is bool isSelected)
                         {
                             supportedCategory.Enabled = isSelected;
                         }

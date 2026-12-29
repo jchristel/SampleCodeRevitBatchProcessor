@@ -151,19 +151,19 @@ def get_parameter(xml_node, family_name, root_category_path, family_path, family
         try:
             name = xml_node.Name
         except Exception as e:
-            name = "{}".format(name, e)
+            name = "{}: {}".format(name, e)
 
         type = TYPE_UNKNOWN
         try:
             type = xml_node.Attributes[PARAMETER_NODE_PROPERTIES[PARAMETER_INTERNAL_TYPE]].Value
         except Exception as e:
-            type = "{}".format(type, e)
+            type = "{}: {}".format(type, e)
 
         type_of_parameter = PARAMETER_STORAGE_TYPE_UNKNOWN
         try:
             type_of_parameter = xml_node.Attributes[PARAMETER_NODE_PROPERTIES[PARAMETER_STORAGE_TYPE]].Value
         except Exception as e:
-            type_of_parameter = "{}".format(type_of_parameter, e)
+            type_of_parameter = "{}: {}".format(type_of_parameter, e)
 
         # there are parameters without units (i.e. text parameters)
         units = UNITLESS

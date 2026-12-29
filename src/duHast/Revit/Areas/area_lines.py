@@ -239,7 +239,7 @@ def create_new_area_outlines(doc, curves, view, transaction_manager=in_transacti
         return action_return_value
 
     tranny = Transaction(
-        doc, "Creating new area separation line(s) in view ".format(view.Name)
+        doc, "Creating new area separation line(s) in view {}".format(view.Name)
     )
     result_create = transaction_manager(tranny, action)
     return_value.update(result_create)
@@ -279,7 +279,9 @@ def copy_area_lines_to_level_name(
             )
         elif level_name in lines_by_level_name:
             raise ValueError(
-                "Source {} and destination {} level are identical!".format(level_name)
+                "Source {} and destination {} level are identical!".format(
+                    level_name, level_name
+                )
             )
         else:
             # get curve geometry from model lines

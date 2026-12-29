@@ -45,10 +45,10 @@ namespace duHastNet.PushIt
     [Regeneration(RegenerationOption.Manual)]
     public class Main : IExternalCommand
     {
-        Models.RevitDataModel _revitDataModel;
-        duHastNet.Utils.WPF.Stores.NavigationStore _navigationStore;
-        duHastNet.Utils.WPF.Stores.MessageStore _messageStore;
-        duHastNet.Utils.WPF.Stores.StateStore _stateStore;
+        Models.RevitDataModel _revitDataModel = null!;
+        duHastNet.Utils.WPF.Stores.NavigationStore _navigationStore = null!;
+        duHastNet.Utils.WPF.Stores.MessageStore _messageStore = null!;
+        duHastNet.Utils.WPF.Stores.StateStore _stateStore = null!;
 
         static Main()
         {
@@ -311,7 +311,7 @@ namespace duHastNet.PushIt
                 return;
 
             var csvDataSource = new Utilities.CsvDataSource();
-            if (!csvDataSource.Validate(settings.DataSource, out string validationError))
+            if (!csvDataSource.Validate(settings.DataSource, out var validationError))
             {
                 string errMsg = $"CSV startup: {validationError}";
                 _revitDataModel.AddStartupMessage(errMsg, duHastNet.Utils.WPF.Stores.MessageTypes.Error);
@@ -382,7 +382,7 @@ namespace duHastNet.PushIt
         /// </summary>
         public static class AssemblyResolver
         {
-            public static System.Reflection.Assembly? ResolveAssembly(object sender, ResolveEventArgs args)
+            public static System.Reflection.Assembly? ResolveAssembly(object? sender, ResolveEventArgs args)
             {
                 try
                 {

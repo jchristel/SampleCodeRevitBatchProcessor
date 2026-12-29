@@ -440,7 +440,9 @@ def get_nested_family_marker_names(doc, used_ids):
         if used_symbol_id != rdb.ElementId.InvalidElementId:
             # get the family
             el_symbol = doc.GetElement(used_symbol_id)
-            fam = el_symbol.Family
+            fam = getattr(el_symbol, "Family", None)
+            if fam is None:
+                continue
             # open family
             try:
                 fam_doc = doc.EditFamily(fam)

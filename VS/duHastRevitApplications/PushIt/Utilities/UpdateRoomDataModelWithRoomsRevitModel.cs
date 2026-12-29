@@ -78,14 +78,14 @@ namespace duHastNet.PushIt.Utilities
             List<Models.RoomRevit> roomsRevit,
             string revitModelActiveDesignSetName,
             string revitModelActiveDesignOptionName,
-            Models.RevitDataModel revitDataModel = null
+            Models.RevitDataModel? revitDataModel = null
         )
         {
             // build a dictionary of room revit id to store all rooms with the same id
             Dictionary<string, List<Models.RoomRevit>> roomsRevitById = [];
             foreach (Models.RoomRevit revitRoom in roomsRevit)
             {
-                if (!roomsRevitById.TryGetValue(revitRoom.Id.Value, out List<Models.RoomRevit> value))
+                if (!roomsRevitById.TryGetValue(revitRoom.Id.Value, out var value))
                 {
                     value = [];
                     roomsRevitById[revitRoom.Id.Value] = value;
@@ -101,7 +101,7 @@ namespace duHastNet.PushIt.Utilities
                 roomDataModel.ClearMatchingRevitRooms();
 
                 // check if the room id exists in the revit model
-                if (roomsRevitById.TryGetValue(roomDataModel.Id.Value, out List<Models.RoomRevit> matchingRooms))
+                if (roomsRevitById.TryGetValue(roomDataModel.Id.Value, out var matchingRooms))
                 {
                     foreach (Models.RoomRevit revitRoom in matchingRooms)
                     {

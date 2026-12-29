@@ -293,11 +293,11 @@ def reload_revit_links_from_list(
                     )
             except Exception as e:
                 return_value.update_sep(
-                    False, "{} :: Failed with exception: ".format(link_type_name, e)
+                    False, "{} :: Failed with exception: {}".format(link_type_name, e)
                 )
     except Exception as e:
         return_value.update_sep(
-            False, "Reload Revit links Failed with exception: ".format(e)
+            False, "Reload Revit links Failed with exception: {}".format(e)
         )
     return return_value
 

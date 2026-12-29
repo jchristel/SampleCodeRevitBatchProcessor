@@ -17,6 +17,7 @@
     <AssemblyTitle>duHast UI Custom Controls</AssemblyTitle>
     <Product>duHastNet</Product>
     <Company>duHast</Company>
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
   
   <PropertyGroup Condition="'$(Platform)' == 'x64'">

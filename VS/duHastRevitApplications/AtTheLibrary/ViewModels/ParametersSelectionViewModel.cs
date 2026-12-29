@@ -36,7 +36,6 @@ namespace duHastNet.AtTheLibrary.ViewModels
         private readonly StateStore _stateStore;
         private readonly MessageStore _messageStore;
         private readonly Models.RevitFamiliesDataModel _revitDataModel;
-        private readonly Utils.WPF.ViewModels.ErrorsViewModel _errorsViewModel;
 
         public Utils.WPF.ViewModels.GlobalMessageViewModel GlobalMessageViewModel { get; }
 

@@ -108,7 +108,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
         /// moves matched incoming files to their respective current folders based on filing rules.
         /// <paramref name="currentDocuments"/> is used to determine the target current folder for each incoming document.
         /// </summary>
-        private bool MoveMatchedIncomingFilesToCurrentFolders(List<Document> currentDocuments)
+        private bool MoveMatchedIncomingFilesToCurrentFolders(Dictionary<IncomingDocumentProcessingStatus, SupersedeResult> superseded)
         {
             // Summary:
             // loop through all matched incoming documents
@@ -134,6 +134,18 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                         continue;
                     }
 
+                    // the previous version is still in the current folder: do not add a second one
+                    superseded.TryGetValue(incomingDocumentStatus, out var supersedeResult);
+                    if (supersedeResult is { Failed: true })
+                    {
+                        RestoreSupersededFiles(incomingDocumentStatus, supersedeResult);
+                        incomingDocumentStatus.AddProcessMessage(
+                            new System.IO.IOException(
+                                $"Not moved to current folder because the previous version could not be superseded: {incomingDocumentStatus.NewDocumentPath}")
+                        );
+                        allFilesMovedSuccessfully = false;
+                        continue;
+                    }
 
                     // determine target current folder based on filing rules
                     var targetCurrentFolder = DetermineTargetCurrentFolder(incomingDocumentStatus.NewDocumentPath);
@@ -168,7 +180,8 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
 
                         //set flag indicating not all files moved successfully
                         allFilesMovedSuccessfully = false;
-                        
+                        RestoreSupersededFiles(incomingDocumentStatus, supersedeResult);
+
                         // skip to next file
                         continue;
                     }
@@ -188,9 +201,12 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                         allFilesMovedSuccessfully = false;
                         // log exception details
                         incomingDocumentStatus.AddProcessMessage(ex);
+                        RestoreSupersededFiles(incomingDocumentStatus, supersedeResult);
+                        continue;
                     }
-                    
+
                     // log success - file moved successfully
+                    incomingDocumentStatus.FiledPath = destinationPath;
                     incomingDocumentStatus.AddProcessMessage(
                         $"File moved to current folder successfully: {destinationPath}",
                         Stores.ProcessMessageTypes.Information
@@ -206,6 +222,36 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
             }
 
             return allFilesMovedSuccessfully;
+        }
+
+        /// <summary>
+        /// Moves superseded files back into the current folder, so a failed filing does not
+        /// leave the document without any version in the current folder.
+        /// </summary>
+        private void RestoreSupersededFiles(IncomingDocumentProcessingStatus incomingDocumentStatus, SupersedeResult? supersedeResult)
+        {
+            if (supersedeResult == null)
+            {
+                return;
+            }
+
+            foreach (var (originalPath, supersededPath) in supersedeResult.Moved)
+            {
+                try
+                {
+                    System.IO.File.Move(supersededPath, originalPath);
+                    incomingDocumentStatus.AddProcessMessage(
+                        $"Previous version restored to current folder: {originalPath}",
+                        Stores.ProcessMessageTypes.Information
+                    );
+                }
+                catch (Exception ex)
+                {
+                    incomingDocumentStatus.AddProcessMessage(ex);
+                }
+            }
+
+            supersedeResult.Moved.Clear();
         }
 
         #endregion move matched incoming files to current folder(s)
@@ -276,7 +322,10 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 }
 
                 // get all files in the target current folder
-                var allFilesInTargetFolder = GetSupportedFilesFromFolder(targetCurrentFolder);
+                var allFilesInTargetFolder = System.IO.Directory.GetFiles(targetCurrentFolder, "*", System.IO.SearchOption.AllDirectories)
+                    .Where(file => _settings.SupportedFileTypes.Any(type =>
+                        file.EndsWith(type.FileExtension, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
 
                 if (allFilesInTargetFolder.Count == 0)
                 {
@@ -290,21 +339,24 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                     continue;
                 }
 
-                // loop through all incoming files and extract metadata
+                // loop through all existing files and extract metadata
                 foreach (var existingFilePath in allFilesInTargetFolder)
                 {
-                    // get the current document from the id of the matched document
-                    var currentDocument = currentDocuments
-                        .FirstOrDefault(d => d.Id == incomingDocumentStatus.MatchedDocumentId);
+                    // superseded and incoming files may live below the current folder
+                    if (IsBelow(existingFilePath, _settings.SupersededFolderPath) ||
+                        IsBelow(existingFilePath, _settings.IncomingFolderPath))
+                    {
+                        continue;
+                    }
 
-                    // extract metadata from file name
-                    IncomingDocumentProcessingStatus incomingDocument = ExtractDocumentMetadataFromFileName(
+                    // match against all documents: a file of DOC-10 must not be taken for DOC-1
+                    IncomingDocumentProcessingStatus existingDocument = ExtractDocumentMetadataFromFileName(
                         existingFilePath,
-                        new List<Document>() { currentDocument! }
+                        currentDocuments
                     );
 
-                    // check if a match was found
-                    if (incomingDocument.MatchedDocumentId == null)
+                    // check if the file belongs to the document being superseded
+                    if (existingDocument.MatchedDocumentId != incomingDocumentStatus.MatchedDocumentId)
                     {
                         // this file does not match the incoming document, no action required
                         // skip to next file
@@ -341,9 +393,8 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
         /// superseded folder. The method logs the results of the operation, including any errors encountered during the
         /// process.</remarks>
         /// <param name="currentDocuments">A list of <see cref="Document"/> objects representing the current documents to process.</param>
-        /// <returns><see langword="true"/> if all matched files were successfully moved to the superseded folder; otherwise,
-        /// <see langword="false"/>.</returns>
-        private bool MoveMatchedFilesToSupersededFolder(List<Document> currentDocuments)
+        /// <returns>Per incoming document, the files moved to the superseded folder and whether any move failed.</returns>
+        private Dictionary<IncomingDocumentProcessingStatus, SupersedeResult> MoveMatchedFilesToSupersededFolder(List<Document> currentDocuments)
         {
             // Summary:
             // loop through all matched documents
@@ -359,17 +410,13 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
             // get matched files in current folders
             Dictionary<IncomingDocumentProcessingStatus, List<string>> matchedFiles = GetMatchedFilesInCurrentFolders(currentDocuments);
 
-            // check if there are matched files to move
-            if (matchedFiles.Count == 0)
-            {
-                // no matched files to move
-                return true;
-            }
-
-            bool allFilesMovedSuccessfully = true;
+            Dictionary<IncomingDocumentProcessingStatus, SupersedeResult> results = [];
 
             foreach (var matchedFile in matchedFiles)
             {
+                var result = new SupersedeResult();
+                results[matchedFile.Key] = result;
+
                 try
                 {
                     foreach (var fileToMove in matchedFile.Value)
@@ -385,7 +432,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                         // check if file is locked
                         if (IsFileLocked(fileToMove))
                         {
-                            allFilesMovedSuccessfully = false;
+                            result.Failed = true;
 
                             // log error - file is locked
                             matchedFile.Key.AddProcessMessage(
@@ -422,6 +469,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                         try
                         {
                             System.IO.File.Move(fileToMove, destinationPath);
+                            result.Moved.Add((fileToMove, destinationPath));
 
                             // log success - file moved successfully
                             matchedFile.Key.AddProcessMessage(
@@ -434,7 +482,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                             // log exception details
                             matchedFile.Key.AddProcessMessage(ex);
                             // mark as not all files moved successfully
-                            allFilesMovedSuccessfully = false;
+                            result.Failed = true;
                         }
                     }
                 }
@@ -442,10 +490,32 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 {
                     // log exception details
                     matchedFile.Key.AddProcessMessage(ex);
+                    result.Failed = true;
                 }
             }
 
-            return allFilesMovedSuccessfully;
+            return results;
+        }
+
+        private static bool IsBelow(string filePath, string? folderPath)
+        {
+            if (string.IsNullOrEmpty(folderPath))
+            {
+                return false;
+            }
+
+            var folder = System.IO.Path.TrimEndingDirectorySeparator(System.IO.Path.GetFullPath(folderPath))
+                + System.IO.Path.DirectorySeparatorChar;
+            return System.IO.Path.GetFullPath(filePath).StartsWith(folder, StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// What happened to the previous version(s) of one incoming document.
+        /// </summary>
+        private sealed class SupersedeResult
+        {
+            public List<(string originalPath, string supersededPath)> Moved { get; } = [];
+            public bool Failed { get; set; }
         }
 
         #endregion move matched files to superseded folder

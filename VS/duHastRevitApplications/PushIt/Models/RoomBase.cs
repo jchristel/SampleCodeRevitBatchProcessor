@@ -62,7 +62,7 @@ namespace duHastNet.PushIt.Models
             }
 
             // get the property from the list of properties
-            Models.RoomDataProperty property = Properties.Find(x => x.Name == propertyName);
+            Models.RoomDataProperty? property = Properties.Find(x => x.Name == propertyName);
             if (property != null)
             {
                 // check if there is a new row character, if so replace with an underscore
@@ -90,7 +90,7 @@ namespace duHastNet.PushIt.Models
                 return Id.Value;
 
             // get the property from the list of properties
-            Models.RoomDataProperty property = Properties.Find(x => x.ParameterGUID == propertyGUID);
+            Models.RoomDataProperty? property = Properties.Find(x => x.ParameterGUID == propertyGUID);
             if (property != null)
             {
                 // check if there is a new row character, if so replace with an underscore
@@ -134,9 +134,9 @@ namespace duHastNet.PushIt.Models
                 if (other.Properties.Exists(x => x.Name == property.Name))
                 {
                     // get the property by name and compare its ...properties
-                    RoomDataProperty otherProp = other.Properties.Find(x => x.Name == property.Name);
+                    RoomDataProperty? otherProp = other.Properties.Find(x => x.Name == property.Name);
 
-                    if (otherProp.Value != property.Value)
+                    if (otherProp?.Value != property.Value)
                     {
                         return false;
                     }

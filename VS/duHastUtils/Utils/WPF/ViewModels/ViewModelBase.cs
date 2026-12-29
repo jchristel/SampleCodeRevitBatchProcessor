@@ -61,7 +61,6 @@ namespace duHastNet.Utils.WPF.ViewModels
             {
                 child.OnClosing();
             }
-            _childViewModels.Clear();
         }
 
         #endregion
@@ -87,6 +86,7 @@ namespace duHastNet.Utils.WPF.ViewModels
                     disposable.Dispose();
                 }
             }
+            _childViewModels.Clear();
 
             _disposed = true;
         }

@@ -311,7 +311,8 @@ public partial class DocumentMatchControlViewModel : AppViewModelBase
                     }
 
                     // Insert documents into database using batch insert
-                    var unitOfWork = _docManagerApi.GetUnitOfWork();
+                    var unitOfWork = _docManagerApi.GetUnitOfWork()
+                        ?? throw new InvalidOperationException("No database is connected.");
                     var insertedCount = await unitOfWork.Documents.InsertAllAsync(documents);
 
                     // Save custom properties for the newly added documents

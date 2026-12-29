@@ -20,6 +20,14 @@ duHast.Data.Objects.Collectors.Properties.Geometry.geometry\_bounding\_box\_2 mo
    :undoc-members:
    :show-inheritance:
 
+duHast.Data.Objects.Collectors.Properties.Geometry.geometry\_curve module
+-------------------------------------------------------------------------
+
+.. automodule:: duHast.Data.Objects.Collectors.Properties.Geometry.geometry_curve
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 duHast.Data.Objects.Collectors.Properties.Geometry.geometry\_polygon\_2 module
 ------------------------------------------------------------------------------
 

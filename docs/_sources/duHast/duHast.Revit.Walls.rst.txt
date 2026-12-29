@@ -7,6 +7,7 @@ Subpackages
 .. toctree::
    :maxdepth: 4
 
+   duHast.Revit.Walls.Export
    duHast.Revit.Walls.Reporting
    duHast.Revit.Walls.Utility
 

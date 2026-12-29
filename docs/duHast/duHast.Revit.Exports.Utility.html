@@ -160,6 +160,64 @@
 </dd></dl>
 
 </section>
+<section id="module-duHast.Revit.Exports.Utility.export_ifc_config_2026">
+<span id="duhast-revit-exports-utility-export-ifc-config-2026-module"></span><h2>duHast.Revit.Exports.Utility.export_ifc_config_2026 module<a class="headerlink" href="#module-duHast.Revit.Exports.Utility.export_ifc_config_2026" title="Permalink to this heading">¶</a></h2>
+<section id="this-module-contains-a-number-of-helper-functions-to-get-the-ifcexportconfig-in-revit-2026">
+<h3>This module contains a number of helper functions to get the IFCExportConfig in Revit 2026.<a class="headerlink" href="#this-module-contains-a-number-of-helper-functions-to-get-the-ifcexportconfig-in-revit-2026" title="Permalink to this heading">¶</a></h3>
+</section>
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Exports.Utility.export_ifc_config_2026.set_exporter_document_2026">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Exports.Utility.export_ifc_config_2026.</span></span><span class="sig-name descname"><span class="pre">set_exporter_document_2026</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ifc_export_config</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">doc</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Exports.Utility.export_ifc_config_2026.set_exporter_document_2026" title="Permalink to this definition">¶</a></dt>
+<dd><p>Tells the exporter which document is being exported.</p>
+<p>The exporter only sets this from its own export dialogue, and needs it to turn a
+configuration into export options.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>ifc_export_config</strong> (<em>BIM.IFC.Export.UI.IFCExportConfiguration</em>) – An ifc export config</p></li>
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – The document to be exported.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Exports.Utility.export_ifc_config_2026.ifc_get_third_party_export_config_by_view_2026">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Exports.Utility.export_ifc_config_2026.</span></span><span class="sig-name descname"><span class="pre">ifc_get_third_party_export_config_by_view_2026</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ifc_version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ifc_settings</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Exports.Utility.export_ifc_config_2026.ifc_get_third_party_export_config_by_view_2026" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function returning an IFC export configuration for Revit 2026 using the open source third party IFC exporter plug in supported by AutoDesk</p>
+<p>This configuration allows export by view. If ifc_version is None, IFCVersion.Default will be used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ifc_version</strong> (<em>Autodesk.Revit.DB.IFCVersion</em>) – The ifc version used for the export.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An IFCExportConfig object.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>BIM.IFC.Export.UI.IFCExportConfiguration</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Exports.Utility.export_ifc_config_2026.ifc_get_third_party_export_config_by_model_2026">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Exports.Utility.export_ifc_config_2026.</span></span><span class="sig-name descname"><span class="pre">ifc_get_third_party_export_config_by_model_2026</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">ifc_version</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ifc_settings</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Exports.Utility.export_ifc_config_2026.ifc_get_third_party_export_config_by_model_2026" title="Permalink to this definition">¶</a></dt>
+<dd><p>Function returning an IFC export configuration for Revit 2026 using the open source third party IFC exporter plug in supported by AutoDesk</p>
+<p>This configuration allows export the entire model. If ifc_version is None, IFCVersion.Default will be used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>ifc_version</strong> (<em>Autodesk.Revit.DB.IFCVersion</em>) – The ifc version used for the export.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>An IFCExportConfig object.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>BIM.IFC.Export.UI.IFCExportConfiguration</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
 <section id="module-duHast.Revit.Exports.Utility.export_ifc_constants">
 <span id="duhast-revit-exports-utility-export-ifc-constants-module"></span><h2>duHast.Revit.Exports.Utility.export_ifc_constants module<a class="headerlink" href="#module-duHast.Revit.Exports.Utility.export_ifc_constants" title="Permalink to this heading">¶</a></h2>
 <section id="this-module-contains-a-number-of-helper-functions-to-get-the-ifc-dlls">

@@ -310,13 +310,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.get_session_id_from_log_file">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">get_session_id_from_log_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.get_session_id_from_log_file" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reads the first two rows of a log file to get the session Id used.</p>
+<dd><p>Gets the session id from the second line of a json formatted batch processor log file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>file_path</strong> (<em>str</em>) – Fully qualified file path to log file</p>
+<dd class="field-odd"><p><strong>file_path</strong> (<em>str</em>) – Fully qualified file path of the log file.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The session id, or if not not a log file: an empty string.</p>
+<dd class="field-even"><p>The session id, or an empty string if the log is too short or damaged to hold one.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
@@ -387,26 +387,49 @@
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.get_log_sections">
+<span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">get_log_sections</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">log_lines</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">complete</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.get_log_sections" title="Permalink to this definition">¶</a></dt>
+<dd><p>Splits a log into sections: start up, one per processed file (with the scripts and
+dialog boxes inside it) and shut down. Works on logs which are cut off.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>log_lines</strong> (<em>list</em><em> of </em><em>str</em>) – The lines of the log, as text or json formatted.</p></li>
+<li><p><strong>complete</strong> (<em>bool</em><em>, </em><em>optional</em>) – False if the log is still being written.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Sections, each a dictionary with the keys kind (‘startup’, ‘processing’,
+‘script’, ‘dialog’ or ‘shutdown’), title, file (processing sections only), broken
+(why it never finished, or None) and items (lines and sections). A line is a
+dictionary with the keys text and level (‘error’, ‘warning’ or ‘’).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>list of dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.process_log_file">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">process_log_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_exception_messages</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.process_log_file" title="Permalink to this definition">¶</a></dt>
-<dd><p>Process revit batch processor session log file.</p>
+<dd><p>Processes a batch processor log file:</p>
 <ul class="simple">
-<li><p>find Revit files processed:</p></li>
-<li><p>check whether an exception occurred when processing any of the above files.</p></li>
+<li><p>find Revit files processed</p></li>
+<li><p>check for each whether processing finished, and without an exception message</p></li>
 </ul>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>file_path</strong> (<em>str</em>) – Fully qualified file path to json formatted log file</p></li>
-<li><p><strong>custom_exception_messages</strong> (<em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Messages which, when found in the log of a processed file, mark its processing as failed, in addition to EXCEPTION_MESSAGES. Defaults to None.</p></li>
+<li><p><strong>file_path</strong> (<em>str</em>) – Fully qualified file path of the log file.</p></li>
+<li><p><strong>custom_exception_messages</strong> (<em>list</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Further messages which mark a file as failed.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>returns list of arrays in format:
-[[processed Revit file name, status of processing (true or false), message]]</p>
+<dd class="field-even"><p>A list of [file name, status, message].</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>[[str]]</p>
+<dd class="field-odd"><p>list</p>
 </dd>
 </dl>
 </dd></dl>
@@ -419,25 +442,21 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.get_process_status">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">get_process_status</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_to_check</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">log_file_path</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_exception_messages</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.get_process_status" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reads a log file and checks whether any exception occurred when processing a specific revit file.</p>
+<dd><p>Checks the log section(s) of a file. A file fails if there is an exception message,
+or if the log ends, or Revit stops, before processing of the file finished.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>file_to_check</strong> (<em>str</em>) – Fully qualified file path of Revit file which was processed</p></li>
-<li><p><strong>log_file_path</strong> (<em>str</em>) – The fully qualified batch processor session log file path.</p></li>
-<li><p><strong>custom_exception_messages</strong> (<em>[</em><em>str</em><em>]</em><em>, </em><em>optional</em>) – Messages which, when found in the log, mark the processing as failed, in addition to EXCEPTION_MESSAGES. Defaults to None.</p></li>
+<li><p><strong>file_to_check</strong> (<em>str</em>) – The file name as listed in the log.</p></li>
+<li><p><strong>log_file_path</strong> (<em>str</em>) – Fully qualified file path of the log file.</p></li>
+<li><p><strong>custom_exception_messages</strong> (<em>list</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – Further messages which mark a file as failed.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p><p>A process status and a message.</p>
-<ul class="simple">
-<li><p>process status: True if no exception occurred during revit file processing, otherwise false</p></li>
-<li><p>message: the exception message recorded in the log file.</p></li>
-</ul>
-</p>
+<dd class="field-even"><p>process status and message</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>bool, str</p>
+<dd class="field-odd"><p>bool, str or list of str</p>
 </dd>
 </dl>
 </dd></dl>
@@ -445,13 +464,13 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.get_file_name_from_data_block">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">get_file_name_from_data_block</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message_block</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.get_file_name_from_data_block" title="Permalink to this definition">¶</a></dt>
-<dd><p>Extracts the file name from a process message block.</p>
+<dd><p>Gets the file name from the messages of one processed file.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>message_block</strong> (<em>[</em><em>str</em><em>]</em>) – list of json formatted rows representing all messages received during file process</p>
+<dd class="field-odd"><p><strong>message_block</strong> (<em>list</em><em> of </em><em>str</em>) – The messages, starting with ‘- Processing file (x of y): ‘.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>The fully qualified file path of the file processed</p>
+<dd class="field-even"><p>The file path, or for a cloud model ‘Model ID: &lt;guid&gt;’. None if not found.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
@@ -502,22 +521,14 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.get_log_blocks">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">get_log_blocks</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">json_data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">start_marker</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">end_markers</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">multiple_blocks</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.get_log_blocks" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reads json formatted data into blocks per files processed.</p>
-<p>Returns the message sections per row entry only.</p>
+<dd><p>Gets the blocks of messages between a start and an end marker. A block still open at
+the end of the log is returned too.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><ul class="simple">
-<li><p><strong>json_data</strong> (<em>[</em><em>str</em><em>]</em>) – List of logfile rows in json data format</p></li>
-<li><p><strong>start_marker</strong> (<em>str</em>) – String in messages indicating start of block.</p></li>
-<li><p><strong>end_markers</strong> (<em>str</em>) – String in messages indicating end of block.</p></li>
-<li><p><strong>multiple_blocks</strong> (<em>bool</em>) – Flag indicating whether there are multiple data block in log file to be returned</p></li>
-</ul>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A list of blocks, each a list of messages.</p>
 </dd>
-<dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>List of list of str</p>
-</dd>
-<dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>[[str]]</p>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>list</p>
 </dd>
 </dl>
 </dd></dl>
@@ -525,20 +536,17 @@
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.batch_processor_log_utils.read_log_file">
 <span class="sig-prename descclassname"><span class="pre">duHast.Utilities.batch_processor_log_utils.</span></span><span class="sig-name descname"><span class="pre">read_log_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_path</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.batch_processor_log_utils.read_log_file" title="Permalink to this definition">¶</a></dt>
-<dd><p>Reads batch processor log file into lists of json objects.</p>
-<dl class="simple">
-<dt>Sample row:</dt><dd><p>{‘sessionId’: ‘778e87a5-4b94-4552-9e7e-c9ed38b5caee’, ‘time’: {‘local’: ‘09:35:45’, ‘utc’: ‘22:35:45’}, ‘date’: {‘local’: ‘25/11/2020’, ‘utc’: ‘24/11/2020’}, ‘message’: {‘msgId’: ‘’, ‘message’: ‘’}}</p>
-</dd>
-</dl>
+<dd><p>Reads a batch processor log file, json formatted or plain text. Damaged lines, such as
+the half written last line of a crashed session, are left out.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
-<dd class="field-odd"><p><strong>file_path</strong> (<em>str</em>) – The fully qualified file path to log file in json format</p>
+<dd class="field-odd"><p><strong>file_path</strong> (<em>str</em>) – Fully qualified file path of the log file.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
-<dd class="field-even"><p>list of json objects</p>
+<dd class="field-even"><p>One record per line, shaped like the json formatted log’s records.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
-<dd class="field-odd"><p>[json]</p>
+<dd class="field-odd"><p>list of dict</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1064,7 +1072,7 @@ If it fails, it will try again after a short wait</p>
 :type root: str
 :param folder_name: New folder name.
 :type folder_name: str
-:return: True if folder is created, otherwise False
+:return: True if the folder is created or already exists, otherwise False
 :rtype: bool</p>
 </dd></dl>
 
@@ -1763,7 +1771,7 @@ Assumes:</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.files_csv.write_report_data_as_csv">
-<span class="sig-prename descclassname"><span class="pre">duHast.Utilities.files_csv.</span></span><span class="sig-name descname"><span class="pre">write_report_data_as_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'w'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enforce_ascii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quoting</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">','</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.files_csv.write_report_data_as_csv" title="Permalink to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">duHast.Utilities.files_csv.</span></span><span class="sig-name descname"><span class="pre">write_report_data_as_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'w'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enforce_ascii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quoting</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">delimiter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">','</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.files_csv.write_report_data_as_csv" title="Permalink to this definition">¶</a></dt>
 <dd><p>Function writing out report information as CSV file.
 :param file_name: The reports fully qualified file path.
 :type file_name: str
@@ -1775,11 +1783,11 @@ Assumes:</p>
 :type write_type: str, optional
 :param enforce_ascii: Flag to enforce ASCII encoding on data. If True, data will be encoded to ASCII. Defaults to False.
 :type enforce_ascii: bool, optional
-:param encoding: Encoding used to write the file. Defaults to ‘utf-8’.
+:param encoding: Encoding used to write the file. Defaults to ‘utf-8’. Ignored if a bom is supplied.
 :type encoding: str, optional
 :param bom: the byte order mark, Default is None (none will be written). BOM: “utf-16” = , “utf-16-le” = ,  utf-8 =
 :type bom: str, default is NoneType
-:param quoting: Quoting style used by the csv writer. Defaults to csv.QUOTE_NONE. Options are csv.QUOTE_ALL, csv.QUOTE_MINIMAL, csv.QUOTE_NONNUMERIC, csv.QUOTE_NONE
+:param quoting: Quoting style, as per the csv module. Defaults to csv.QUOTE_MINIMAL (only fields containing the delimiter, a quote or a line break are quoted). Options are csv.QUOTE_MINIMAL, csv.QUOTE_ALL, csv.QUOTE_NONNUMERIC, csv.QUOTE_NONE
 :type quoting: int, optional</p>
 <dl class="field-list simple">
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
@@ -2616,7 +2624,7 @@ Assumes:</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Utilities.files_tab.write_report_data_as_tab_separated_file">
-<span class="sig-prename descclassname"><span class="pre">duHast.Utilities.files_tab.</span></span><span class="sig-name descname"><span class="pre">write_report_data_as_tab_separated_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'w'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enforce_ascii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quoting</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">3</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.files_tab.write_report_data_as_tab_separated_file" title="Permalink to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">duHast.Utilities.files_tab.</span></span><span class="sig-name descname"><span class="pre">write_report_data_as_tab_separated_file</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">file_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">header</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_type</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'w'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">enforce_ascii</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">encoding</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'utf-8'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">bom</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">quoting</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Utilities.files_tab.write_report_data_as_tab_separated_file" title="Permalink to this definition">¶</a></dt>
 <dd><p>Function writing out report information in tab separated format.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
@@ -2628,7 +2636,7 @@ Assumes:</p>
 <li><p><strong>enforce_ascii</strong> (<em>bool</em><em>, </em><em>optional</em>) – Flag to enforce ASCII encoding on data. If True, data will be encoded to ASCII. Defaults to False.</p></li>
 <li><p><strong>encoding</strong> (<em>str</em><em>, </em><em>optional</em>) – Encoding used to write the file. Defaults to ‘utf-8’.</p></li>
 <li><p><strong>bom</strong> (<em>str</em><em>, </em><em>default is NoneType</em>) – the byte order mark, Default is None (none will be written). BOM: “utf-16” = , “utf-16-le” = ,  utf-8 =</p></li>
-<li><p><strong>quoting</strong> (<em>int</em><em>, </em><em>optional</em>) – Quoting style used by the csv writer. Defaults to csv.QUOTE_NONE. Options are csv.QUOTE_ALL, csv.QUOTE_MINIMAL, csv.QUOTE_NONNUMERIC, csv.QUOTE_NONE</p></li>
+<li><p><strong>quoting</strong> (<em>int</em><em>, </em><em>optional</em>) – Quoting style, as per the csv module. Defaults to csv.QUOTE_MINIMAL (only fields containing the delimiter, a quote or a line break are quoted). Options are csv.QUOTE_ALL, csv.QUOTE_MINIMAL, csv.QUOTE_NONNUMERIC, csv.QUOTE_NONE</p></li>
 </ul>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>

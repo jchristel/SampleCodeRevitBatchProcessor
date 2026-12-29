@@ -20,6 +20,14 @@ duHast.Revit.Exports.Utility.export\_ifc\_config\_2025 module
    :undoc-members:
    :show-inheritance:
 
+duHast.Revit.Exports.Utility.export\_ifc\_config\_2026 module
+-------------------------------------------------------------
+
+.. automodule:: duHast.Revit.Exports.Utility.export_ifc_config_2026
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 duHast.Revit.Exports.Utility.export\_ifc\_constants module
 ----------------------------------------------------------
 

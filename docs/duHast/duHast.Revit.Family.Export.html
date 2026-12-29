@@ -101,6 +101,24 @@
 (furniture, equipment, specialty equipment, etc.).
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~</p>
 <dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.Export.to_data_item.get_location_xyz">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.Export.to_data_item.</span></span><span class="sig-name descname"><span class="pre">get_location_xyz</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revit_family_instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.Export.to_data_item.get_location_xyz" title="Permalink to this definition">¶</a></dt>
+<dd><p>The point representing where an instance is: the location point of a point based
+instance, the midpoint of the location curve of a line based one, None otherwise.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>revit_family_instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed Revit family instance.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The position in internal units (feet), or None.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Autodesk.Revit.DB.XYZ or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="duHast.Revit.Family.Export.to_data_item.get_location_data">
 <span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.Export.to_data_item.</span></span><span class="sig-name descname"><span class="pre">get_location_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revit_family_instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.Export.to_data_item.get_location_data" title="Permalink to this definition">¶</a></dt>
 <dd><p>Extracts the placement location and orientation of a family instance and
@@ -113,8 +131,9 @@ returns them as a populated <a class="reference internal" href="duHast.Data.Obje
 </dl>
 </li>
 </ul>
-<p>Only <code class="xref py py-class docutils literal notranslate"><span class="pre">Autodesk.Revit.DB.LocationPoint</span></code> instances are supported.
-Line-based placements (<code class="docutils literal notranslate"><span class="pre">LocationCurve</span></code>) return <em>None</em>.</p>
+<p><code class="xref py py-class docutils literal notranslate"><span class="pre">Autodesk.Revit.DB.LocationPoint</span></code> instances report their point;
+line-based placements (<code class="docutils literal notranslate"><span class="pre">LocationCurve</span></code>) report the curve’s midpoint. Any
+other location type returns <em>None</em>.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><p><strong>revit_family_instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed Revit family instance.</p>
@@ -125,6 +144,27 @@ is not a point.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="duHast.Data.Objects.Collectors.Properties.Geometry.html#duHast.Data.Objects.Collectors.Properties.Geometry.geometry_base.DataGeometryBase" title="duHast.Data.Objects.Collectors.Properties.Geometry.geometry_base.DataGeometryBase"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataGeometryBase</span></code></a> or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.Export.to_data_item.get_location_curve_data">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.Export.to_data_item.</span></span><span class="sig-name descname"><span class="pre">get_location_curve_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">revit_family_instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.Export.to_data_item.get_location_curve_data" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the location curve of a line based family instance (metric mm), or
+<em>None</em> for any other placement.</p>
+<p>Start and end point are taken from the curve’s end points, the midpoint and
+rotation from <a class="reference internal" href="#duHast.Revit.Family.Export.to_data_item.get_location_data" title="duHast.Revit.Family.Export.to_data_item.get_location_data"><code class="xref py py-func docutils literal notranslate"><span class="pre">get_location_data()</span></code></a>. An unbound curve has no end points and
+yields <em>None</em>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>revit_family_instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed Revit family instance.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A populated curve data object, or None.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="duHast.Data.Objects.Collectors.Properties.Geometry.html#duHast.Data.Objects.Collectors.Properties.Geometry.geometry_curve.DataGeometryCurve" title="duHast.Data.Objects.Collectors.Properties.Geometry.geometry_curve.DataGeometryCurve"><code class="xref py py-class docutils literal notranslate"><span class="pre">DataGeometryCurve</span></code></a> or None</p>
 </dd>
 </dl>
 </dd></dl>
@@ -143,8 +183,9 @@ construction phases.</p></li>
 <li><p><strong>Direct property</strong> - <code class="docutils literal notranslate"><span class="pre">FamilyInstance.Room</span></code> is tried when the phase
 loop yields nothing (e.g. older family hosting types).</p></li>
 <li><p><strong>Point fallback</strong> - if both of the above return nothing, the instance’s
-<code class="docutils literal notranslate"><span class="pre">LocationPoint</span></code> is used with <code class="docutils literal notranslate"><span class="pre">Document.GetRoomAtPoint</span></code> to perform a
-spatial lookup against the last project phase.</p></li>
+location (the point, or the midpoint of a line based instance’s curve) is
+used with <code class="docutils literal notranslate"><span class="pre">Document.GetRoomAtPoint</span></code> to perform a spatial lookup against
+the last project phase.</p></li>
 </ol>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
@@ -331,8 +372,9 @@ a consumer draws it at its insertion point instead.</p>
 <li><p>design set / option membership</p></li>
 <li><p>model name</p></li>
 </ul>
-<p>Returns <em>None</em> when the instance has no valid <code class="xref py py-class docutils literal notranslate"><span class="pre">LocationPoint</span></code>
-(e.g. line-based families).</p>
+<p>Line-based families are included: <code class="docutils literal notranslate"><span class="pre">location_point</span></code> holds the curve midpoint
+and <code class="docutils literal notranslate"><span class="pre">location_curve</span></code> the start / end points. Returns <em>None</em> only when the
+instance has neither a point nor a curve location.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">

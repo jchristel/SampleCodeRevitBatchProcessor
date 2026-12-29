@@ -89,6 +89,14 @@ duHast.Revit.Family.family\_instance\_place module
    :undoc-members:
    :show-inheritance:
 
+duHast.Revit.Family.family\_instance\_place\_on\_face module
+------------------------------------------------------------
+
+.. automodule:: duHast.Revit.Family.family_instance_place_on_face
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 duHast.Revit.Family.family\_instance\_translate module
 ------------------------------------------------------
 

@@ -219,7 +219,9 @@
 <li class="toctree-l1"><a class="reference internal" href="duHast.Revit.Family.Export.html">duHast.Revit.Family.Export package</a><ul>
 <li class="toctree-l2"><a class="reference internal" href="duHast.Revit.Family.Export.html#submodules">Submodules</a></li>
 <li class="toctree-l2"><a class="reference internal" href="duHast.Revit.Family.Export.html#module-duHast.Revit.Family.Export.to_data_item">duHast.Revit.Family.Export.to_data_item module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_location_xyz"><code class="docutils literal notranslate"><span class="pre">get_location_xyz()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_location_data"><code class="docutils literal notranslate"><span class="pre">get_location_data()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_location_curve_data"><code class="docutils literal notranslate"><span class="pre">get_location_curve_data()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_room_ids"><code class="docutils literal notranslate"><span class="pre">get_room_ids()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_authored_level_id"><code class="docutils literal notranslate"><span class="pre">get_authored_level_id()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="duHast.Revit.Family.Export.html#duHast.Revit.Family.Export.to_data_item.get_item_level_data"><code class="docutils literal notranslate"><span class="pre">get_item_level_data()</span></code></a></li>
@@ -1103,6 +1105,67 @@ to the parameterless property (current phase) on some versions.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_placement_type">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_placement_type</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_placement_type" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns how the instance’s family is placed: the name of its Autodesk.Revit.DB.FamilyPlacementType
+(‘OneLevelBased’, ‘TwoLevelsBased’, ‘WorkPlaneBased’, ‘OneLevelBasedHosted’, ‘CurveBased’, ‘CurveBasedDetail’,
+‘CurveDrivenStructural’, ‘ViewBased’, ‘Adaptive’, …).</p>
+<p>A property of the FAMILY, so every instance of one family answers the same. It separates what FamilyInstance.Host cannot:
+a wall hosted family and a line based one both have an empty Host when the host could not be resolved, and a work plane
+based family answers a level, a face of another element or nothing.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed family instance.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The placement type name, None if unreadable.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_unique_id">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_unique_id</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_unique_id" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the instance’s Revit UniqueId: an episode GUID plus the hex element id.</p>
+<p>Survives save, reopen, Save As, worksharing and upgrade; changes when the element is deleted and made again, copied,
+or copied into another document.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed family instance.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The unique id, None if unreadable.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>str or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_mirrored">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_mirrored</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_mirrored" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns whether an instance is mirrored (FamilyInstance.Mirrored).</p>
+<p>Not to be read off the instance transform: a mirrored instance can report the same axes as an unmirrored one, while its
+geometry, nested components and room calculation point are on the other side. Nor off the flip flags: most families
+that report a mirrored instance can not flip at all.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed family instance.</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True or False, None if unreadable.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_host_info">
 <span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_host_info</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_host_info" title="Permalink to this definition">¶</a></dt>
 <dd><p>Returns what an instance is hosted on.</p>
@@ -1113,6 +1176,28 @@ to the parameterless property (current phase) on some versions.</p>
 </dd>
 <dt class="field-even">Returns<span class="colon">:</span></dt>
 <dd class="field-even"><p>A dictionary with keys ‘kind’ (the host’s category name), ‘id’ (int) and ‘face_hosted’ (bool); None when nothing hosts it.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_host_face_normal">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_host_face_normal</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_host_face_normal" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the unit normal of the face a work plane based instance is hosted on, where the instance sits on it.</p>
+<p>The normal is what says whether the face is a floor’s top (0, 0, 1), a ceiling’s underside (0, 0, -1) or a wall’s side. A level
+hosted instance has no face and reports None. A curved face’s normal is the one at the instance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A placed family instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A dictionary with keys ‘x’, ‘y’ and ‘z’; None when the instance is not hosted on a face or the face is unreadable.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>dict or None</p>
@@ -1203,8 +1288,8 @@ sub component is left alone.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_facts.get_item_facts">
-<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_item_facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phase</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">built_in_categories</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identify_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'room'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_item_facts" title="Permalink to this definition">¶</a></dt>
-<dd><p>Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name and host.</p>
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_facts.</span></span><span class="sig-name descname"><span class="pre">get_item_facts</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phase</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">built_in_categories</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">identify_by</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'room'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">progress_callback</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_facts.get_item_facts" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns, per family instance of the categories, the room or space it is in during a phase, its category name, family name, host, placement type, unique id and whether it is mirrored.</p>
 <p>ONE spatial reference per instance: identify_by ‘room’ reads get_Room(phase), ‘space’ reads get_Space(phase) (a services model that
 holds spaces and no rooms). Never both, the walk is the slow half of an export. An instance whose lookup raises is recorded with no
 reference.</p>
@@ -1215,13 +1300,14 @@ reference.</p>
 <li><p><strong>phase</strong> (<em>Autodesk.Revit.DB.Phase</em>) – The phase the reference is read in.</p></li>
 <li><p><strong>built_in_categories</strong> (<em>list</em><em> of </em><em>Autodesk.Revit.DB.BuiltInCategory</em>) – The categories to walk.</p></li>
 <li><p><strong>identify_by</strong> (<em>str</em>) – ‘room’ or ‘space’.</p></li>
+<li><p><strong>progress_callback</strong> (<a class="reference internal" href="duHast.UI.Objects.html#duHast.UI.Objects.ProgressBase.ProgressBase" title="duHast.UI.Objects.ProgressBase.ProgressBase"><em>duHast.UI.Objects.ProgressBase.ProgressBase</em></a><em> or </em><em>None</em>) – Optional. Told how far the walk is, so a window can show it: its update(count, total, message=None) is called as the walk reaches every PROGRESS_STEP-th instance and the last one. It is not asked whether to cancel: facts for half the model would read as the whole.</p></li>
 </ul>
 </dd>
 <dt class="field-even">Raises<span class="colon">:</span></dt>
 <dd class="field-even"><p><strong>ValueError</strong> – when identify_by is neither.</p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Instance id (int) mapped to {‘reference’: int or None, ‘category’: str or None, ‘family_name’: str or None, ‘host’: dict or None}.</p>
+<dd class="field-odd"><p>Instance id (int) mapped to {‘reference’: int or None, ‘category’: str or None, ‘family_name’: str or None, ‘host’: dict or None, ‘placement_type’: str or None, ‘unique_id’: str or None, ‘mirrored’: bool or None}.</p>
 </dd>
 <dt class="field-even">Return type<span class="colon">:</span></dt>
 <dd class="field-even"><p>dict</p>
@@ -1379,6 +1465,35 @@ reference.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place.mirror_instance_without_transaction_wrapper">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place.</span></span><span class="sig-name descname"><span class="pre">mirror_instance_without_transaction_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place.mirror_instance_without_transaction_wrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Mirrors a point based instance in place: its location and the direction of its X axis in plan stay, its handedness
+changes (FamilyInstance.Mirrored toggles). No copy is made.</p>
+<p>For families which can not flip: placing and rotating can not reproduce a mirrored instance. Measured in Revit 2026 on
+level based furniture, plumbing fixtures and wall finishes, which came back to the room, nested component positions and
+room calculation point of the mirrored originals.</p>
+<p>Needs to be called within an open transaction. Regenerates the document, before and after mirroring, to read the
+instance’s transform.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – A point based family instance.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – when the instance’s mirrored state did not change.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The same instance.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Autodesk.Revit.DB.FamilyInstance</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place.set_created_phase_without_transaction_wrapper">
 <span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place.</span></span><span class="sig-name descname"><span class="pre">set_created_phase_without_transaction_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">instance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">phase</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place.set_created_phase_without_transaction_wrapper" title="Permalink to this definition">¶</a></dt>
 <dd><p>Sets the phase an element is created in.</p>
@@ -1395,6 +1510,189 @@ reference.</p>
 </dd>
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+<section id="module-duHast.Revit.Family.family_instance_place_on_face">
+<span id="duhast-revit-family-family-instance-place-on-face-module"></span><h2>duHast.Revit.Family.family_instance_place_on_face module<a class="headerlink" href="#module-duHast.Revit.Family.family_instance_place_on_face" title="Permalink to this heading">¶</a></h2>
+<p>Placing work plane based (face hosted) family instances inside a transaction the caller already holds: on a level’s plane, on
+the bottom face of a ceiling or the top face of a floor found at a height, and on the side face of a wall.</p>
+<p>Measured in Revit 2026 against instances placed by hand (House A, 198 work plane based instances): every function here reproduced
+the original’s position to the millimetre, its X axis and its room.</p>
+<ul class="simple">
+<li><p>A floor hosted instance whose face is at a level’s height is placed on THE LEVEL’S PLANE, not on the floor above it: the floor
+finish’s top face was 70 and 85 mm lower than the level, and the hand placed instances sit on the level.</p></li>
+<li><p>A search by nearest height alone is wrong: it put a ceiling instance on a floor 2967 mm below. The searches here take the host’s
+kind, the face’s direction and a height tolerance, and return None when nothing holds.</p></li>
+<li><p>The nearest wall side face is found for a face hosted on a WALL. It is not the face an instance on a wall finish sits on: that
+one is a face of another family instance, and the wall behind it is a few millimetres away.</p></li>
+</ul>
+<p>The positions are in Revit internal units (feet) in the document’s project coordinates, as <code class="docutils literal notranslate"><span class="pre">Level.ProjectElevation</span></code> is; not
+<code class="docutils literal notranslate"><span class="pre">Level.Elevation</span></code>, which is shared.</p>
+<p><strong>The placement calls take no level.</strong> An instance made by them has an empty <code class="docutils literal notranslate"><span class="pre">Level</span></code> and <code class="docutils literal notranslate"><span class="pre">Schedule</span> <span class="pre">Level</span></code> and reads
+<code class="docutils literal notranslate"><span class="pre">Elevation</span> <span class="pre">from</span> <span class="pre">Level</span></code> 0.0 while standing at its face’s height, where one placed by hand has all three. Pass <code class="docutils literal notranslate"><span class="pre">schedule_level</span></code>,
+or call <a class="reference internal" href="#duHast.Revit.Family.family_instance_place_on_face.set_schedule_level_without_transaction_wrapper" title="duHast.Revit.Family.family_instance_place_on_face.set_schedule_level_without_transaction_wrapper"><code class="xref py py-func docutils literal notranslate"><span class="pre">set_schedule_level_without_transaction_wrapper()</span></code></a>, to fill them in. Measured on a ceiling face (15 hand placed
+instances had a level, none made by API did): setting <code class="docutils literal notranslate"><span class="pre">Schedule</span> <span class="pre">Level</span></code> gave an elevation of 2700 mm on a 2700 mm ceiling and the
+level, without moving the instance. Setting <code class="docutils literal notranslate"><span class="pre">Elevation</span> <span class="pre">from</span> <span class="pre">Level</span></code> is refused (read only), moving or copying the instance
+changes nothing, and the overloads taking a host element put it at height 0, off the face.</p>
+<dl class="py data">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.MM_TO_FEET">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">MM_TO_FEET</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.0032808398950131233</span></em><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.MM_TO_FEET" title="Permalink to this definition">¶</a></dt>
+<dd><p>Feet in a millimetre.</p>
+</dd></dl>
+
+<dl class="py data">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.NORMAL_MATCH">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">NORMAL_MATCH</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">0.99</span></em><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.NORMAL_MATCH" title="Permalink to this definition">¶</a></dt>
+<dd><p>How close a face’s normal must be to the wanted one (the dot product of two unit vectors).</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.get_level_at_height">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">get_level_at_height</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.get_level_at_height" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the level whose project elevation is at a height, within a tolerance.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>z</strong> (<em>float</em>) – The height (feet, project coordinates).</p></li>
+<li><p><strong>tolerance</strong> (<em>float</em>) – The largest difference accepted (feet).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The nearest level within the tolerance, None if there is none.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Autodesk.Revit.DB.Level or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.find_horizontal_face_at_height">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">find_horizontal_face_at_height</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">z</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">built_in_category_name</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tolerance</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.find_horizontal_face_at_height" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the face of a ceiling (its bottom face) or a floor (its top face) which holds a plan position at a height.</p>
+<p>Nothing is returned for a face at another height, however near the nearest one is: see the module note. The plan position
+is tested against the face’s outline, so a face which does not reach it is not found.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>point</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The plan position (feet); its Z is not used.</p></li>
+<li><p><strong>z</strong> (<em>float</em>) – The height of the face (feet, project coordinates).</p></li>
+<li><p><strong>built_in_category_name</strong> (<em>str</em>) – ‘Ceilings’ (bottom faces are searched) or ‘Floors’ (top faces).</p></li>
+<li><p><strong>tolerance</strong> (<em>float</em>) – The largest height difference accepted (feet).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – when the category is neither.</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>A dictionary with keys ‘reference’ (Autodesk.Revit.DB.Reference), ‘element_id’ (int), ‘z’ (feet) and ‘point’ (the position on the face); the nearest in height when several qualify; None when none does.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>dict or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.find_wall_side_face">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">find_wall_side_face</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">normal</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reach</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.find_wall_side_face" title="Permalink to this definition">¶</a></dt>
+<dd><p>Returns the side face of the nearest wall whose normal points the same way as a direction, within a reach of a position.</p>
+<p>The normal is what tells the two sides of a wall apart; the nearest face alone can be the wrong side. The distance is
+measured in 3D, so a wall which does not reach the position’s height is not near.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>point</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The position (feet).</p></li>
+<li><p><strong>normal</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The wanted face normal, a unit vector.</p></li>
+<li><p><strong>reach</strong> (<em>float</em>) – The largest distance accepted (feet).</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A dictionary with keys ‘reference’ (Autodesk.Revit.DB.Reference), ‘element_id’ (int), ‘distance’ (feet) and ‘point’ (the position projected onto the face); None when no wall face qualifies.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.set_schedule_level_without_transaction_wrapper">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">set_schedule_level_without_transaction_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">instance</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.set_schedule_level_without_transaction_wrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Sets the schedule level of a face or line based instance, which also fills in its level and its elevation from it.</p>
+<p>Needs to be called within an open transaction. The document is regenerated first.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>instance</strong> (<em>Autodesk.Revit.DB.FamilyInstance</em>) – The instance.</p></li>
+<li><p><strong>level</strong> (<em>Autodesk.Revit.DB.Level</em>) – The level to give it.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>True when it was set, False when the instance has no such parameter or it is read only.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.place_instance_on_face_without_transaction_wrapper">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">place_instance_on_face_without_transaction_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">reference</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schedule_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.place_instance_on_face_without_transaction_wrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Places a work plane based family instance on a face or plane reference.</p>
+<p>Needs to be called within an open transaction. The symbol is activated if it is not.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>symbol</strong> (<em>Autodesk.Revit.DB.FamilySymbol</em>) – The family symbol.</p></li>
+<li><p><strong>reference</strong> (<em>Autodesk.Revit.DB.Reference</em>) – The face or plane (a level’s plane reference counts).</p></li>
+<li><p><strong>point</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The position on the face (feet).</p></li>
+<li><p><strong>direction</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The way the family’s X axis runs along the face; must not be parallel to the face’s normal.</p></li>
+<li><p><strong>schedule_level</strong> (<em>Autodesk.Revit.DB.Level</em>) – A level to give the instance, so its elevation from level is right; None leaves it without one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – when the direction is parallel to the face’s normal (Revit raises an ArgumentException naming ‘multiple’).</p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p>The new instance.</p>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p>Autodesk.Revit.DB.FamilyInstance</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="duHast.Revit.Family.family_instance_place_on_face.place_instance_on_level_plane_without_transaction_wrapper">
+<span class="sig-prename descclassname"><span class="pre">duHast.Revit.Family.family_instance_place_on_face.</span></span><span class="sig-name descname"><span class="pre">place_instance_on_level_plane_without_transaction_wrapper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">doc</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">symbol</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">level</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">point</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">direction</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">schedule_level</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#duHast.Revit.Family.family_instance_place_on_face.place_instance_on_level_plane_without_transaction_wrapper" title="Permalink to this definition">¶</a></dt>
+<dd><p>Places a work plane based family instance on a level’s plane: the instance is hosted on the level.</p>
+<p>Needs to be called within an open transaction. The symbol is activated if it is not.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>doc</strong> (<em>Autodesk.Revit.DB.Document</em>) – Current Revit model document.</p></li>
+<li><p><strong>symbol</strong> (<em>Autodesk.Revit.DB.FamilySymbol</em>) – The family symbol.</p></li>
+<li><p><strong>level</strong> (<em>Autodesk.Revit.DB.Level</em>) – The level.</p></li>
+<li><p><strong>point</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The position (feet), at the level’s height.</p></li>
+<li><p><strong>direction</strong> (<em>Autodesk.Revit.DB.XYZ</em>) – The way the family’s X axis runs along the plane (horizontal).</p></li>
+<li><p><strong>schedule_level</strong> (<em>Autodesk.Revit.DB.Level</em>) – A level to give the instance (see the module’s note); None leaves it without one.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The new instance.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>Autodesk.Revit.DB.FamilyInstance</p>
 </dd>
 </dl>
 </dd></dl>

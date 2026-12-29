@@ -43,8 +43,8 @@ namespace duHastNet.PushIt.RevitActions
         public ViewModels.RoomsMainViewModel RoomsMainViewModel => _roomsMainViewModel;
 
         // current set of push it mock rooms — can be re-used by the caller to avoid a second scan
-        private List<RoomRevit> _roomsData;
-        public List<RoomRevit> CurrentMockRoomsData { get { return _roomsData; } }
+        private List<RoomRevit>? _roomsData;
+        public List<RoomRevit>? CurrentMockRoomsData { get { return _roomsData; } }
 
         public (string messageAction, Utils.WPF.Stores.MessageTypes messageActionType) Execute(Document doc)
         {
@@ -72,7 +72,7 @@ namespace duHastNet.PushIt.RevitActions
                 {
                     if (duHastNet.PushIt.Utilities.PushModeUtils.IsSplitRoomMode(room.Id.Value))
                     {
-                        if (!splitRoomsInModel.TryGetValue(room.Id.Value, out List<RoomRevit> value))
+                        if (!splitRoomsInModel.TryGetValue(room.Id.Value, out var value))
                         {
                             value = [];
                             splitRoomsInModel.Add(room.Id.Value, value);

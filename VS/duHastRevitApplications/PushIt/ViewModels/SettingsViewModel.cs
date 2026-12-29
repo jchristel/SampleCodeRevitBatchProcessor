@@ -205,7 +205,7 @@ namespace duHastNet.PushIt.ViewModels
             else if (sourceType == DataSourceType.Csv)
             {
                 var csvDataSource = new Utilities.CsvDataSource();
-                if (!csvDataSource.Validate(_revitDataModel.Settings.DataSource, out string validationError))
+                if (!csvDataSource.Validate(_revitDataModel.Settings.DataSource, out var validationError))
                 {
                     _messageStore.EnqueueMessage(
                         $"CSV: {validationError}",

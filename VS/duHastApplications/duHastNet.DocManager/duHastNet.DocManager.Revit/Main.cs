@@ -37,12 +37,12 @@ namespace duHastNet.DocManager.Revit
 {
     public class Main : IExternalCommand
     {
-        Models.Revit.RevitDataModel _revitDataModel;
-        Models.Database.DatabaseDataModel _databaseDataModel;
-        duHastNet.Utils.WPF.Stores.NavigationStore _navigationStore;
-        duHastNet.Utils.WPF.Stores.MessageStore _messageStore;
-        duHastNet.UI.DocManagerSettingsUI.Utils.Settings _revitSettings;
-        Utilities.UISettings.UISettings _uiSettings;
+        Models.Revit.RevitDataModel _revitDataModel = null!;
+        Models.Database.DatabaseDataModel _databaseDataModel = null!;
+        duHastNet.Utils.WPF.Stores.NavigationStore _navigationStore = null!;
+        duHastNet.Utils.WPF.Stores.MessageStore _messageStore = null!;
+        duHastNet.UI.DocManagerSettingsUI.Utils.Settings _revitSettings = null!;
+        Utilities.UISettings.UISettings _uiSettings = null!;
 
 
         static Main()
@@ -303,7 +303,7 @@ namespace duHastNet.DocManager.Revit
     /// </summary>
     public static class AssemblyResolver
     {
-        public static System.Reflection.Assembly? ResolveAssembly(object sender, ResolveEventArgs args)
+        public static System.Reflection.Assembly? ResolveAssembly(object? sender, ResolveEventArgs args)
         {
             try
             {

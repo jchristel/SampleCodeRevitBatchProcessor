@@ -27,8 +27,8 @@ namespace duHastNet.PushIt.Models
 {
     public class RoomRevit : RoomBase
     {
-        string _designSet;
-        string _designOption;
+        string _designSet = string.Empty;
+        string _designOption = string.Empty;
         bool _designOptionIsPrimary;
         long _revitElementId;
 

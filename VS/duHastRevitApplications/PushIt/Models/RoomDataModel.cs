@@ -59,7 +59,7 @@ namespace duHastNet.PushIt.Models
             List<string> values = [];
             foreach (Models.RoomRevit revitRoom in MatchingRevitRooms)
             {
-                Models.RoomDataProperty property = revitRoom.Properties.Find(x => x.Name == propertyName);
+                Models.RoomDataProperty? property = revitRoom.Properties.Find(x => x.Name == propertyName);
                 if (property != null)
                 {
                     if (!values.Contains(property.Value))
@@ -105,7 +105,7 @@ namespace duHastNet.PushIt.Models
 
                     if (shouldReadFromRevit)
                     {
-                        Models.RoomDataProperty revitProperty = revitRoom.Properties.Find(x => x.Name == property.Name);
+                        Models.RoomDataProperty? revitProperty = revitRoom.Properties.Find(x => x.Name == property.Name);
                         if (revitProperty != null)
                             property.Value = revitProperty.Value;
                     }
@@ -152,7 +152,7 @@ namespace duHastNet.PushIt.Models
             {
                 foreach (var property in Properties)
                 {
-                    if (property.Value != other.Properties.Find(x => x.Name == property.Name).Value)
+                    if (property.Value != other.Properties.Find(x => x.Name == property.Name)?.Value)
                     {
                         return false;
                     }

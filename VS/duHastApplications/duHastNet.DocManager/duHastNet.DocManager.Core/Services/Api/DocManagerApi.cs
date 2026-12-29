@@ -62,7 +62,8 @@ public partial class DocManagerApi : IDocManagerApi
             }
 
             // the file of an open database cannot be deleted
-            if (_databaseService != null)
+            if (_databaseService != null &&
+                string.Equals(_databaseService.DatabasePath, config.DatabasePath, StringComparison.OrdinalIgnoreCase))
             {
                 await _databaseService.CloseAsync();
             }

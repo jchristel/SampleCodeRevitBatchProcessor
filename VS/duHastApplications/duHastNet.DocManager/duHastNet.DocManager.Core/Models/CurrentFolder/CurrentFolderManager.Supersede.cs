@@ -51,7 +51,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 .GroupBy(d => new
                 {
                     DocumentId = d.MatchedDocumentId!.Value,
-                    FileExtension = Path.GetExtension(d.NewDocumentPath).ToLowerInvariant()
+                    FileExtension = Path.GetExtension(d.NewDocumentPath!).ToLowerInvariant()
                 })
                 .Where(g => g.Count() > 1); // Only groups with more than one file
 
@@ -72,7 +72,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
 
                     // Create and add IncomingFileDuplicateException
                     // This will automatically set IsDuplicate = true and populate DuplicateFilePaths
-                    var fileExtension = System.IO.Path.GetExtension(doc.NewDocumentPath);
+                    var fileExtension = System.IO.Path.GetExtension(doc.NewDocumentPath ?? string.Empty);
                     doc.AddProcessMessage(
                         new Exceptions.IncomingFileDuplicateException(
                             doc.NewDocumentPath ?? string.Empty,

@@ -63,12 +63,12 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// <summary>
         /// data table containing the available parameters
         /// </summary>
-        private DataTable _dtAvailableParameters;
+        private DataTable _dtAvailableParameters = null!;
 
         /// <summary>
         /// Data table containing document settings
         /// </summary>
-        private DataTable _documentSettingsTable;
+        private DataTable _documentSettingsTable = null!;
 
         /// <summary>
         /// Observable collection containing the document naming settings
@@ -169,19 +169,19 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// <summary>
         /// property to get the selected parameter from the UI
         /// </summary>
-        public string SelectedParameter
+        public string? SelectedParameter
         {
             get
             {
                 // check if a default view exists
-                if (_dvAvailableParameters == null)
+                if (DvAvailableParameters == null)
                 {
                     return null;
                 }
                 // check if the selected index is within the bounds of the collection
-                if (_selectedIndexAvailableParameters >= 0 && _selectedIndexAvailableParameters < _dvAvailableParameters.Count)
+                if (SelectedIndexAvailableParameters >= 0 && SelectedIndexAvailableParameters < DvAvailableParameters.Count)
                 {
-                    var selectedRow = _dvAvailableParameters[_selectedIndexAvailableParameters].Row;
+                    var selectedRow = DvAvailableParameters[SelectedIndexAvailableParameters].Row;
                     var parameterName = selectedRow[_columnNameAvailableProperties].ToString();
                     return parameterName;
                 }
@@ -198,7 +198,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
 
         partial void OnSelectedIndexDocumentNameSettingChanged(int value)
         {
-            if (_selectedIndexDocumentNameSetting >= 0 && _selectedIndexDocumentNameSetting <= _documentSettings.Count)
+            if (_selectedIndexDocumentNameSetting >= 0 && _selectedIndexDocumentNameSetting < _documentSettings.Count)
             {
                 //change the selected item as well... that will trigger the command can execute state updates for move up and down buttons
                 SelectedItemDocumentNameSetting = _documentSettings[_selectedIndexDocumentNameSetting];
@@ -216,9 +216,9 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         [ObservableProperty]
         [NotifyCanExecuteChangedFor(nameof(MoveUpCommand))]
         [NotifyCanExecuteChangedFor(nameof(MoveDownCommand))]
-        private Utils.DocumentSetting _selectedItemDocumentNameSetting;
+        private Utils.DocumentSetting? _selectedItemDocumentNameSetting;
 
-        partial void OnSelectedItemDocumentNameSettingChanging(Utils.DocumentSetting value)
+        partial void OnSelectedItemDocumentNameSettingChanging(Utils.DocumentSetting? value)
         {
             //sync data table with the document settings before change
             SynchronizeDocumentNameTable();
@@ -232,7 +232,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// default view of the data table
         /// </summary>
         [ObservableProperty]
-        private DataView _dvAvailableParameters;
+        private DataView _dvAvailableParameters = null!;
 
         /// <summary>
         /// default view of the data table containing document settings
@@ -242,7 +242,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         [NotifyCanExecuteChangedFor(nameof(RemoveParameterFromDocumentNameTableCommand))]
         [NotifyCanExecuteChangedFor(nameof(MoveUpCommand))]
         [NotifyCanExecuteChangedFor(nameof(MoveDownCommand))]
-        private DataView _dvDocumentSettings;
+        private DataView _dvDocumentSettings = null!;
 
         partial void OnDvDocumentSettingsChanged(DataView value)
         {
@@ -261,9 +261,9 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// The file path for the export settings file
         /// </summary>
         [ObservableProperty]
-        private string _exportSettingsFilePath;
+        private string? _exportSettingsFilePath;
 
-        partial void OnExportSettingsFilePathChanged(string value)
+        partial void OnExportSettingsFilePathChanged(string? value)
         {
             if (!string.IsNullOrEmpty(value))
             {
@@ -287,14 +287,14 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// The file path for the import settings file
         /// </summary>
         [ObservableProperty]
-        private string _importSettingsFilePath;
+        private string? _importSettingsFilePath;
 
-        partial void OnImportSettingsFilePathChanged(string value)
+        partial void OnImportSettingsFilePathChanged(string? value)
         {
             if (!string.IsNullOrEmpty(value))
             {
                 //import settings from given file path
-                Dictionary<string, string> settingsString = Utils.SettingsImport.ImportSettingsFromJson(
+                Dictionary<string, string>? settingsString = Utils.SettingsImport.ImportSettingsFromJson(
                     filePath: value,
                     AddMessage: AddMessage
                 );
@@ -472,8 +472,13 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
                 }
             }
 
+            if (SelectedParameter is not { } parameterName)
+            {
+                return;
+            }
+
             //create a new document setting object
-            Utils.DocumentSetting newDocumentSetting = new(SelectedParameter);
+            Utils.DocumentSetting newDocumentSetting = new(parameterName);
             //add the new document setting to the document settings table at the end
             _documentSettings.Add(newDocumentSetting);
 
@@ -487,10 +492,10 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// </summary>
         /// <returns></returns>
         private bool CanMoveParameterToDocumentNameTable() =>
-            _dvAvailableParameters != null &&
-            _dvDocumentSettings != null &&
-            _dvAvailableParameters.Count > 0 &&
-            _dvAvailableParameters.Count > _dvDocumentSettings.Count;
+            DvAvailableParameters != null &&
+            DvDocumentSettings != null &&
+            DvAvailableParameters.Count > 0 &&
+            DvAvailableParameters.Count > DvDocumentSettings.Count;
 
         /// <summary>
         /// Removes the selected parameter from the document name table
@@ -503,9 +508,9 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
 
             // remove the selected parameter from the document name table
             // check if the selected index is within the bounds of the collection
-            if (_selectedIndexDocumentNameSetting >= 0 && _selectedIndexDocumentNameSetting < _dvDocumentSettings.Count)
+            if (SelectedIndexDocumentNameSetting >= 0 && SelectedIndexDocumentNameSetting < DvDocumentSettings.Count)
             {
-                var selectedRow = _dvDocumentSettings[_selectedIndexDocumentNameSetting].Row;
+                var selectedRow = DvDocumentSettings[SelectedIndexDocumentNameSetting].Row;
                 var parameterName = selectedRow[_columnNameRuleParameter].ToString();
                 //remove the parameter from the document settings table
                 foreach (Utils.DocumentSetting documentSetting in _documentSettings)
@@ -527,7 +532,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
         /// </summary>
         /// <returns></returns>
         private bool CanRemoveParameterFromDocumentNameTable() =>
-            _dvDocumentSettings != null && _dvDocumentSettings.Count > 0;
+            DvDocumentSettings != null && DvDocumentSettings.Count > 0;
 
         /// <summary>
         /// Moves a selected item in the document name settings data table up
@@ -539,7 +544,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
             SynchronizeDocumentNameTable();
 
             // get the current index of the selected item
-            int index = _documentSettings.IndexOf(SelectedItemDocumentNameSetting);
+            int index = SelectedItemDocumentNameSetting is { } selected ? _documentSettings.IndexOf(selected) : -1;
             if (index > 0)
             {
                 var item = _documentSettings[index];
@@ -573,7 +578,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
             //sync the document name table with the document settings
             SynchronizeDocumentNameTable();
             // get the current index of the selected item
-            int index = _documentSettings.IndexOf(SelectedItemDocumentNameSetting);
+            int index = SelectedItemDocumentNameSetting is { } selected ? _documentSettings.IndexOf(selected) : -1;
             if (index < _documentSettings.Count - 1)
             {
                 var item = _documentSettings[index];
@@ -669,10 +674,10 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
             foreach (DataRow row in _documentSettingsTable.Rows)
             {
                 //get the values from the data table
-                string prefix = row[_columnNameRulePrefix].ToString();
-                string suffix = row[_columnNameRuleSuffix].ToString();
-                string separator = row[_columnNameRuleSeparator].ToString();
-                string propertyName = row[_columnNameRuleParameter].ToString();
+                string prefix = row[_columnNameRulePrefix].ToString() ?? string.Empty;
+                string suffix = row[_columnNameRuleSuffix].ToString() ?? string.Empty;
+                string separator = row[_columnNameRuleSeparator].ToString() ?? string.Empty;
+                string propertyName = row[_columnNameRuleParameter].ToString() ?? string.Empty;
 
                 //loop over the document settings and update the objects
                 foreach (Utils.DocumentSetting documentSetting in _documentSettings)
@@ -706,7 +711,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.ViewModels
             if (rowIndex < 0 || rowIndex >= dataGrid.Items.Count) return;
 
             // Retrieve the row data
-            DataRowView rowView = dataGrid.Items[rowIndex] as DataRowView;
+            DataRowView? rowView = dataGrid.Items[rowIndex] as DataRowView;
 
             if (rowView != null)
             {

@@ -41,13 +41,19 @@ namespace duHastNet.PushIt.RevitActions
         {
             try
             {
+                if (_pushTarget is not Autodesk.Revit.DB.FamilyInstance target)
+                {
+                    AddMessage("The selected element is not a family instance.", Utils.WPF.Stores.MessageTypes.Error);
+                    return GetReturnValue("Push room data");
+                }
+
                 // get shared parameter data from the model
                 // get shared parameter ids by GUID
                 Dictionary<string, ElementId> sharedParameterIdsByGUIDs = duHastNet.RevitUtils.Parameters.SharedParaUtils.GetSharedParameterIdsByGUID(doc);
 
                 //extract current model data from the element selected
                 var modelDataPrevious = Utilities.Revit.RevitRoomObjectsConverter.ConvertSingleFamilyToRevitRoom(
-                    familyInstance: _pushTarget as Autodesk.Revit.DB.FamilyInstance,
+                    familyInstance: target,
                     parametersRequired:RevitModel.GetAllParameters(),
                     sharedParameterIdsByGUIDs: sharedParameterIdsByGUIDs
                 );
@@ -56,7 +62,7 @@ namespace duHastNet.PushIt.RevitActions
                 // so the Revit parameter is stamped with the correct counter-based value.
                 // We pass PushMode.Push to UpdateSingleFamilyInstance so it writes the ID
                 // as-is (no further mangling), after overriding it on the room data.
-                string overrideSplitId = null;
+                string? overrideSplitId = null;
                 Models.RoomDataModel roomDataToWrite = _roomToPush;
 
                 if (_roomsMainViewModel.PushOperationMode == duHastNet.PushIt.Utilities.PushMode.Split)
@@ -81,7 +87,7 @@ namespace duHastNet.PushIt.RevitActions
 
                 bool updateFamily = Utilities.Revit.FamilyUpdate.UpdateSingleFamilyInstance(
                     doc: doc,
-                    familyInstance: _pushTarget as Autodesk.Revit.DB.FamilyInstance,
+                    familyInstance: target,
                     roomData: roomDataToWrite,
                     pushOperationMode: overrideSplitId != null
                         ? duHastNet.PushIt.Utilities.PushMode.Push  // ID already set; write it as-is
@@ -102,7 +108,7 @@ namespace duHastNet.PushIt.RevitActions
 
                 // get updated model data from the element selected
                 var modelDataUpdated = Utilities.Revit.RevitRoomObjectsConverter.ConvertSingleFamilyToRevitRoom(
-                    familyInstance: _pushTarget as Autodesk.Revit.DB.FamilyInstance,
+                    familyInstance: target,
                     parametersRequired: RevitModel.GetAllParameters(),
                     sharedParameterIdsByGUIDs: sharedParameterIdsByGUIDs
                 );
@@ -135,6 +141,13 @@ namespace duHastNet.PushIt.RevitActions
                     }
                 }
 
+                // an element without an id value is not a room: there is nothing to record
+                if (modelDataUpdated == null)
+                {
+                    AddMessage($"Element [{_pushTarget.Id.Value}] has no room id after the push.", Utils.WPF.Stores.MessageTypes.Error);
+                    return GetReturnValue("Push room data");
+                }
+
                 //depending on the push operation mode, add the updated Revit room to the data model
                 if (_roomsMainViewModel.PushOperationMode == duHastNet.PushIt.Utilities.PushMode.Push)
                 {
@@ -145,7 +158,7 @@ namespace duHastNet.PushIt.RevitActions
                 {
                     // overrideSplitId was computed before the Revit write and is already
                     // stamped in the Revit parameter — register the same ID in _splitRooms.
-                    RevitModel.AddPlacedSplitRevitRoom(overrideSplitId, modelDataUpdated);
+                    RevitModel.AddPlacedSplitRevitRoom(overrideSplitId!, modelDataUpdated);
                 }
                 else if (_roomsMainViewModel.PushOperationMode == duHastNet.PushIt.Utilities.PushMode.New)
                 {

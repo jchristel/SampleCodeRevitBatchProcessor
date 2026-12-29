@@ -247,8 +247,8 @@ namespace duHastNet.UI.PDFDWGExporterSelectionUI.ViewModels
         /// </summary>
         private void PopulateAvailablePrintSets()
         {
-            _printSetNamesDefaultList.Clear();
-            _printSetNamesDefaultList.Add(Models.Constants.DefaultPrintSetName);
+            PrintSetNamesDefaultList.Clear();
+            PrintSetNamesDefaultList.Add(Models.Constants.DefaultPrintSetName);
 
             if (_sheetsDataModel.PrintSets != null && _sheetsDataModel.PrintSets.Count > 0)
             {
@@ -256,7 +256,7 @@ namespace duHastNet.UI.PDFDWGExporterSelectionUI.ViewModels
                 {
                     if (pSet.UpdateAction != Models.PrintSetUpdateType.Delete)
                     {
-                        _printSetNamesDefaultList.Add(pSet.Name);
+                        PrintSetNamesDefaultList.Add(pSet.Name);
                     }
                 }
             }

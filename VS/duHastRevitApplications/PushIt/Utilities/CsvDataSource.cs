@@ -45,25 +45,25 @@ namespace duHastNet.PushIt.Utilities
     public class CsvDataSource : IDataSource
     {
         /// <inheritdoc/>
-        public List<RoomDataModel> GetRoomsData(DataSourceSettings settings)
+        public List<RoomDataModel>? GetRoomsData(DataSourceSettings settings)
         {
             if (!Validate(settings, out _))
             {
                 return null;
             }
 
-            return ReadRoomsData.GetRoomsData(settings.CsvConfig.FilePath);
+            return ReadRoomsData.GetRoomsData(settings.CsvConfig!.FilePath);
         }
 
         /// <inheritdoc/>
-        public List<RoomDataProperty> GetHeaderProperties(DataSourceSettings settings)
+        public List<RoomDataProperty>? GetHeaderProperties(DataSourceSettings settings)
         {
             if (!Validate(settings, out _))
             {
                 return null;
             }
 
-            return ReadRoomsData.GetRoomsDataHeaderRows(settings.CsvConfig.FilePath);
+            return ReadRoomsData.GetRoomsDataHeaderRows(settings.CsvConfig!.FilePath);
         }
 
         /// <inheritdoc/>
@@ -72,7 +72,7 @@ namespace duHastNet.PushIt.Utilities
         /// that <see cref="CsvDataSourceConfig.FilePath"/> is non-empty, and
         /// that the file exists on disk. Does not open or parse the file.
         /// </remarks>
-        public bool Validate(DataSourceSettings settings, out string errorMessage)
+        public bool Validate(DataSourceSettings settings, out string? errorMessage)
         {
             if (settings == null)
             {

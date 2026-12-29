@@ -37,6 +37,7 @@
 
     <!-- Ensure only the win-x64 runtime assets are copied to the output -->
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
 
   <ItemGroup>

@@ -446,7 +446,11 @@ namespace duHastNet.PushIt.Utilities.Drofus
         /// </summary>
         private static HttpWebRequest CreateRequest(string url, string apiToken)
         {
+            // HttpWebRequest is obsolete but works; moving to HttpClient changes how errors
+            // surface and needs a drofus server to test against
+#pragma warning disable SYSLIB0014
             HttpWebRequest request = (HttpWebRequest)WebRequest.Create(url);
+#pragma warning restore SYSLIB0014
             request.Accept = "application/json";
             request.Headers.Add("Authorization", $"Reference {apiToken}");
             request.Timeout = 15_000; // 15 s

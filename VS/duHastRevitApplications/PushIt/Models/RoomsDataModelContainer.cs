@@ -170,7 +170,7 @@ namespace duHastNet.PushIt.Models
         {
             //flag indicating whether the new room has no matching Revit room after removing the placed room
             bool removeRoomFromDataModel = false;
-            RoomDataModel roomToRemove = null;
+            RoomDataModel? roomToRemove = null;
             foreach (var room in _newRooms)
             {
                 if (room.Id.Value == roomId)
@@ -193,7 +193,7 @@ namespace duHastNet.PushIt.Models
             }
 
             // if the room has no matching Revit room, remove it from the data model
-            if (removeRoomFromDataModel)
+            if (removeRoomFromDataModel && roomToRemove != null)
             {
                 // remove the room from the data model
                 _newRooms.Remove(roomToRemove);
@@ -272,7 +272,7 @@ namespace duHastNet.PushIt.Models
         public void RemovePlacedSplitRevitRoom(string splitRoomId, long revitElementId)
         {
             bool removeSplitRoom = false;
-            RoomDataModel roomToRemove = null;
+            RoomDataModel? roomToRemove = null;
 
             foreach (var room in _splitRooms)
             {
@@ -290,7 +290,7 @@ namespace duHastNet.PushIt.Models
                 }
             }
 
-            if (removeSplitRoom)
+            if (removeSplitRoom && roomToRemove != null)
                 _splitRooms.Remove(roomToRemove);
         }
 

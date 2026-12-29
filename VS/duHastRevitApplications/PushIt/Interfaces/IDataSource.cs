@@ -17,18 +17,18 @@ namespace duHastNet.PushIt.Interfaces
         /// Must be synchronous — called inside RevitTask.RunAsync which is already
         /// on a background thread; using async here risks deadlocks in Revit context.
         /// </summary>
-        List<RoomDataModel> GetRoomsData(DataSourceSettings settings);
+        List<RoomDataModel>? GetRoomsData(DataSourceSettings settings);
 
         /// <summary>
         /// Returns the column/property definitions for this source.
         /// Used to populate the data grid header row.
         /// </summary>
-        List<RoomDataProperty> GetHeaderProperties(DataSourceSettings settings);
+        List<RoomDataProperty>? GetHeaderProperties(DataSourceSettings settings);
 
         /// <summary>
         /// Checks prerequisites without loading data (file exists, credentials present, etc.).
         /// Returns true if the source is ready; false with a user-readable errorMessage if not.
         /// </summary>
-        bool Validate(DataSourceSettings settings, out string errorMessage);
+        bool Validate(DataSourceSettings settings, out string? errorMessage);
     }
 }

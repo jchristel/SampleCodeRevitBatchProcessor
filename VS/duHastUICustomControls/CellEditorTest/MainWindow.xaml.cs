@@ -14,9 +14,9 @@ namespace duHastNet.UI.CustomControls.CellEditorTest
     /// </summary>
     public partial class MainWindow : Window, INotifyPropertyChanged
     {
-        private List<string> _headerRow;
-        private List<List<object>> _dataRows;
-        private List<string> _readOnlyColumns;
+        private List<string> _headerRow = null!;
+        private List<List<object>> _dataRows = null!;
+        private List<string> _readOnlyColumns = null!;
 
         #region Properties
 
@@ -206,7 +206,7 @@ namespace duHastNet.UI.CustomControls.CellEditorTest
                                 }
                                 else
                                 {
-                                    formattedValue = value.ToString();
+                                    formattedValue = value.ToString() ?? string.Empty;
                                 }
 
                                 formattedRow.Add(formattedValue);
@@ -247,9 +247,9 @@ namespace duHastNet.UI.CustomControls.CellEditorTest
 
         #region INotifyPropertyChanged
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected virtual void OnPropertyChanged([CallerMemberName] string propertyName = null)
+        protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
         {
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }

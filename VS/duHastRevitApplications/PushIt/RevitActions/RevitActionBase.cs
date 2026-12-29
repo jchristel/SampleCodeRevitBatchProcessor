@@ -25,7 +25,7 @@ namespace duHastNet.PushIt.RevitActions
 {
     public class RevitActionBase : duHastNet.Utils.Logging.LogActionsBase
     {
-        public Models.RevitDataModel RevitModel { get; set; }
+        public Models.RevitDataModel RevitModel { get; set; } = null!;
 
         public (string message, Utils.WPF.Stores.MessageTypes messageType) GetReturnValue(string allOKMessage)
         {

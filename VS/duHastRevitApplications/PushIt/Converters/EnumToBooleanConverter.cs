@@ -36,7 +36,10 @@ namespace duHastNet.PushIt.Converters
 
         public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
         {
-            return (bool)value ? Enum.Parse(typeof(PushIt.Utilities.PushMode), parameter.ToString()) : null;
+            // an unchecked button must not write anything back
+            return value is true && parameter?.ToString() is { } name
+                ? Enum.Parse(typeof(PushIt.Utilities.PushMode), name)
+                : Binding.DoNothing;
         }
     }
 }

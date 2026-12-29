@@ -91,7 +91,7 @@ namespace duHastNet.PushIt.Commands
                                 {
                                     try
                                     {
-                                        validElements.Add(selectedElement as FamilyInstance);
+                                        if (selectedElement is FamilyInstance instance) validElements.Add(instance);
                                     }
                                     catch (Exception ex)
                                     {

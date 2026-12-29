@@ -34,7 +34,7 @@ namespace duHastNet.PushIt.RevitActions
         private int _wipeCounter = 0;
 
         //current set or push it mock rooms
-        private List<RoomRevit> _roomsData;
+        private List<RoomRevit>? _roomsData;
 
         public (string messageAction, Utils.WPF.Stores.MessageTypes messageActionType) Execute(Document doc)
         {
@@ -90,6 +90,12 @@ namespace duHastNet.PushIt.RevitActions
             List<FamilyInstance> staleFamilyInstances = [];
             foreach (var revitRoomInstance in _roomsData)
             {
+                // the element may have been deleted since the rooms were read
+                if (doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) is not FamilyInstance familyInstance)
+                {
+                    continue;
+                }
+
                 string revitRoomInstanceId = revitRoomInstance.Id.Value;
 
                 // check if the room is a split room
@@ -102,7 +108,7 @@ namespace duHastNet.PushIt.RevitActions
                 // check if the room id is in the data model
                 if (!roomsDataModel.Exists(x => x.Id.Value == revitRoomInstanceId))
                 {
-                    staleFamilyInstances.Add(doc.GetElement(new ElementId(revitRoomInstance.RevitElementId)) as FamilyInstance);
+                    staleFamilyInstances.Add(familyInstance);
                 }
             }
 
@@ -190,7 +196,7 @@ namespace duHastNet.PushIt.RevitActions
         public WipeStaleRoomData(
             Models.RevitDataModel revitModel,
             ViewModels.RoomsMainViewModel roomsMainViewModel,
-            List<RoomRevit> roomsData = null)
+            List<RoomRevit>? roomsData = null)
         {
             RevitModel = revitModel;
             _roomsMainViewModel = roomsMainViewModel;

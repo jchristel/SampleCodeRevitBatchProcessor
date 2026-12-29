@@ -83,11 +83,12 @@ namespace duHastNet.PushIt.ViewModels
         public bool HasErrors =>
             _errorsViewModel.HasErrors || DataSourceViewModel.HasValidationErrors;
 
-        public event EventHandler<DataErrorsChangedEventArgs> ErrorsChanged;
+        public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
 
-        public IEnumerable GetErrors(string propertyName)
+        public IEnumerable GetErrors(string? propertyName)
         {
-            return _errorsViewModel.GetErrors(propertyName);
+            // WPF asks with no name for errors of the object as a whole
+            return _errorsViewModel.GetErrors(propertyName ?? string.Empty);
         }
 
         // ── Observable Properties ─────────────────────────────────────────────────
@@ -179,7 +180,7 @@ namespace duHastNet.PushIt.ViewModels
         private bool _saveFilePathValid;
 
         [ObservableProperty]
-        private string _saveFilePath;
+        private string _saveFilePath = null!;
 
         partial void OnSaveFilePathChanged(string value)
         {
@@ -237,7 +238,7 @@ namespace duHastNet.PushIt.ViewModels
 
         // ── Event Handlers ────────────────────────────────────────────────────────
 
-        private void ErrorsViewModel_ErrorsChanged(object sender, DataErrorsChangedEventArgs e)
+        private void ErrorsViewModel_ErrorsChanged(object? sender, DataErrorsChangedEventArgs e)
         {
             ErrorsChanged?.Invoke(this, e);
             // Notify commands whose CanExecute depends on error state
@@ -306,7 +307,7 @@ namespace duHastNet.PushIt.ViewModels
             }
 
             // Force save current grid state before closing
-            if (RoomsDataGridViewModel != null && _stateStore != null)
+            if (RoomsDataGridViewModel != null)
             {
                 try
                 {

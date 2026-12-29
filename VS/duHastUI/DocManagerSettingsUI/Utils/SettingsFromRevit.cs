@@ -42,7 +42,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
             // "[" = old format (bare JSON array) — migrated to dictionary with DocumentNumber key only
             // "{" = new format (JSON dictionary keyed by document property key)
             // anything else / empty = return empty Settings
-            if (trimmed.StartsWith("["))
+            if (jsonString != null && trimmed.StartsWith("["))
             {
                 // Old format — bare JSON array of DocumentSetting objects.
                 // Wrap it under the DocumentNumber key so it is compatible with the new dictionary format.
@@ -67,7 +67,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
                 // DocumentNumberBuilderString and DatabasePath are populated from JSON if present.
                 // DateFormatOrder defaults to DayMonthYear when absent or unrecognised
                 // (e.g. files written before this property existed).
-                settings = JsonConvert.DeserializeObject<Settings>(jsonString) ?? new Settings();
+                settings = JsonConvert.DeserializeObject<Settings>(jsonString ?? string.Empty) ?? new Settings();
 
                 // Newtonsoft.Json deserialises unknown enum string values as the default (0),
                 // which is DayMonthYear — correct behaviour. No additional guard needed.

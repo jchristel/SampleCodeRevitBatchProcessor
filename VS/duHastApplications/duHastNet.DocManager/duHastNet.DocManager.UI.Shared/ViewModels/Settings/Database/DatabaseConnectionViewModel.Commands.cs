@@ -329,7 +329,8 @@ namespace duHastNet.DocManager.UI.Shared.ViewModels.Settings.Database
                 }
 
                 // Create import service with unit of work
-                var importService = new Core.Services.DocumentImportService(_docManagerApi.GetUnitOfWork());
+                var importService = new Core.Services.DocumentImportService(_docManagerApi.GetUnitOfWork()
+                    ?? throw new InvalidOperationException("No database is connected."));
 
                 // Perform import on background thread, passing the revision history mode
                 var result = await Task.Run(() => importService.ImportDocumentsAsync(selectedPath[0], UseFullRevisionHistoryMode));
@@ -521,7 +522,8 @@ namespace duHastNet.DocManager.UI.Shared.ViewModels.Settings.Database
                 }
 
                 // Create import service with unit of work
-                var importService = new Core.Services.RevisionImportService(_docManagerApi.GetUnitOfWork());
+                var importService = new Core.Services.RevisionImportService(_docManagerApi.GetUnitOfWork()
+                    ?? throw new InvalidOperationException("No database is connected."));
 
                 // Perform import on background thread
                 var result = await Task.Run(() => importService.ImportRevisionsAsync(selectedPath[0]));

@@ -30,9 +30,6 @@ namespace duHastNet.PushIt.RevitActions
 {
     public class VerifyParametersInModel: RevitActionBase, duHastNet.RevitUtils.RevitActions.IRevitAction
     {
-        private readonly ViewModels.RoomsMainViewModel _roomsSelectionViewModel;
-        public ViewModels.RoomsMainViewModel RoomsSelectionViewModel => _roomsSelectionViewModel;
-
         public (string messageAction, Utils.WPF.Stores.MessageTypes messageActionType) Execute(Autodesk.Revit.DB.Document doc)
         {
             try
@@ -55,12 +52,13 @@ namespace duHastNet.PushIt.RevitActions
                     }
 
                     // get all bindings for this parameter
-                    List<string> bindingsId = duHastNet.RevitUtils.Parameters.SharedParaUtils.ParameterBindingsByGUID(doc,parameter.ParameterGUID);
+                    List<string>? bindingsId = duHastNet.RevitUtils.Parameters.SharedParaUtils.ParameterBindingsByGUID(doc,parameter.ParameterGUID);
                     
                     //check if any bindings found
                     if (bindingsId == null)
                     {
                         AddMessage($"parameter {parameter.ParameterName} {parameter.Name}: does not exist in the Revit model", Utils.WPF.Stores.MessageTypes.Error);
+                        continue;
                     }
 
                     // check if parameter is bound to enabled categories

@@ -41,7 +41,7 @@ public partial class App : Application
             // Parse command-line arguments for custom settings path
             string? customSettingsPath = ParseSettingsPathFromArguments(e.Args);
 
-            var bootstrapper = new DocManagerBootstrapper();
+            var bootstrapper = _bootstrapper = new DocManagerBootstrapper();
             Window window;
 
             if (!string.IsNullOrEmpty(customSettingsPath))

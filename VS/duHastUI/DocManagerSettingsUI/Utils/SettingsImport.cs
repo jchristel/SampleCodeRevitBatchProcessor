@@ -28,13 +28,13 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
 {
     public static class SettingsImport
     {
-        public static Dictionary<string, string> ImportSettingsFromJson(
+        public static Dictionary<string, string>? ImportSettingsFromJson(
             string filePath,
             Action<string, duHastNet.Utils.WPF.Stores.MessageTypes> AddMessage
             )
         {
 
-            Dictionary<string, string> settings = [];
+            Dictionary<string, string>? settings = [];
 
             try
             {
@@ -55,7 +55,7 @@ namespace duHastNet.UI.DocManagerSettingsUI.Utils
                     var value = property.Value.ToString();
 
                     // Add the key-value pair to the dictionary
-                    settings[key] = value;
+                    settings![key] = value;
                 }
 
                 AddMessage($"Settings imported from {filePath}", duHastNet.Utils.WPF.Stores.MessageTypes.Information);

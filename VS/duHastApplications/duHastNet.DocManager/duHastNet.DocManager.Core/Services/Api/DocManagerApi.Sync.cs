@@ -60,7 +60,11 @@ public partial class DocManagerApi
             }
 
             // the file of an open database cannot be deleted
-            _databaseService?.Close();
+            if (_databaseService != null &&
+                string.Equals(_databaseService.DatabasePath, config.DatabasePath, StringComparison.OrdinalIgnoreCase))
+            {
+                _databaseService.Close();
+            }
 
             // Delete existing file if overwrite is enabled
             if (File.Exists(config.DatabasePath) && config.OverwriteExisting)

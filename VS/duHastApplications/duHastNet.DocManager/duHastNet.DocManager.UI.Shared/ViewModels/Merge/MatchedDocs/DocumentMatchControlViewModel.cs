@@ -154,8 +154,10 @@ public partial class DocumentMatchControlViewModel : AppViewModelBase
             // Get all current documents from the database
             var currentDocuments = _manager.GetAllDocuments().ToList();
 
-            // Call the CurrentFolderManager to match incoming files
-            bool matchingSuccessful = _currentFolderManager.GetIncomingFilesMetadata(currentDocuments);
+            // Call the CurrentFolderManager to match incoming files. It reads the incoming folder,
+            // which can be slow, so it runs off the UI thread to keep the window responsive.
+            bool matchingSuccessful = await Task.Run(
+                () => _currentFolderManager.GetIncomingFilesMetadata(currentDocuments));
 
             // Get the matched documents from the manager
             var matchedStatuses = _currentFolderManager.GetMatchedDocuments();

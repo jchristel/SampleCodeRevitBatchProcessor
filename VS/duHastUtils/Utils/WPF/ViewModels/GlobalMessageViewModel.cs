@@ -103,19 +103,21 @@ public partial class GlobalMessageViewModel : ViewModelBase
         }
     }
 
-    public void OnClosing()
+    public override void OnClosing()
     {
         // Save any message state if needed
         // Stop any timers that should stop when navigating away
         _messageStore.PauseDismissTimer();
+        base.OnClosing();
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         // Unsubscribe from property changes if we subscribed
         if (_messageStore is INotifyPropertyChanged notifyPropertyChanged)
         {
             notifyPropertyChanged.PropertyChanged -= OnStorePropertyChanged;
         }
+        base.Dispose();
     }
 }

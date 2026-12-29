@@ -30,7 +30,7 @@ using System.Collections.ObjectModel;
 namespace duHastNet.DocManager.Revit.ViewModels
 {
     /// <summary>
-    /// ViewModel for displaying documents from a hardcoded database path in PyRevit
+    /// ViewModel for displaying documents from the configured database in PyRevit
     /// Demonstrates integration of DocManagerSync API with WPF using Community Toolkit MVVM
     /// </summary>
     public partial class PyRevitDocumentListViewModel : ObservableObject
@@ -38,7 +38,6 @@ namespace duHastNet.DocManager.Revit.ViewModels
         #region Private Fields
 
         private readonly DocManagerApi _docManagerApi;
-        private const string HARDCODED_DATABASE_PATH = @"C:\Users\janchristel\Documents\GitHub\SampleCodeRevitBatchProcessor-NET8\VS\duHastApplications\duHastNet.DocManager.Standalone.Tests\DataBaseTests\20251201_02.db";
         private duHastNet.UI.DocManagerSettingsUI.Utils.Settings? _revitSettings;
         private Utilities.UISettings.UISettings? _uiSettings;
 
@@ -57,13 +56,13 @@ namespace duHastNet.DocManager.Revit.ViewModels
             _revitSettings = revitSettings;
             _uiSettings = uiSettings;
 
-            //populate database path from settings if available, otherwise use hardcoded path
+            //populate database path from settings; connecting reports a missing path
             if (_revitSettings != null && !string.IsNullOrEmpty( _revitSettings.DatabasePath))
             {
                 _databasePath = _revitSettings.DatabasePath;
             }
             else            {
-                _databasePath = HARDCODED_DATABASE_PATH;
+                _databasePath = string.Empty;
             }
         }
 

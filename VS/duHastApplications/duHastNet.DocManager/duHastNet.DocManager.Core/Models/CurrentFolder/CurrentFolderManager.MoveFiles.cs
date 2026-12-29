@@ -322,7 +322,10 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
                 }
 
                 // get all files in the target current folder
-                var allFilesInTargetFolder = GetSupportedFilesFromFolder(targetCurrentFolder);
+                var allFilesInTargetFolder = System.IO.Directory.GetFiles(targetCurrentFolder, "*", System.IO.SearchOption.AllDirectories)
+                    .Where(file => _settings.SupportedFileTypes.Any(type =>
+                        file.EndsWith(type.FileExtension, StringComparison.OrdinalIgnoreCase)))
+                    .ToList();
 
                 if (allFilesInTargetFolder.Count == 0)
                 {

@@ -49,10 +49,5 @@ namespace duHastNet.DocManager.Core.Services.Repositories
 
             return fieldDefinitions.Select(cfd => cfd.PropertyName).ToList();
         }
-
-        public int InsertAll(IEnumerable<CustomProperty> properties)
-        {
-            return _connection.InsertAll(properties);
-        }
     }
 }

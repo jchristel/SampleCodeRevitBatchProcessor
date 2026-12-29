@@ -34,31 +34,35 @@ namespace duHastNet.RevitUtils.Transactions
         /// <param name="doc">The document to execute the transaction in.</param>
         /// <param name="transactionName">The name of the transaction.</param>
         /// <param name="actionInTranny">The action to execute in the transaction. ( can not accept any args )</param>
-        /// <returns>True if the action was executed successfully, otherwise false. If an excption occurrs during the transaction, it will be rolled back.</returns>
+        /// <returns>True if the action returned true and Revit committed the transaction, otherwise false. If an exception occurs during the transaction, it will be rolled back.</returns>
         public static bool InTransaction(Document doc, string transactionName, Func<bool> actionInTranny)
         {
             try
             {
-                Transaction tranny = new Transaction(doc, transactionName);
+                using Transaction tranny = new Transaction(doc, transactionName);
 
                 try
                 {
                     tranny.Start();
                     bool flagAction = actionInTranny();
-                    tranny.Commit();
-                    return flagAction;
+
+                    // Revit may roll back instead of committing, for instance on a failure it cannot resolve
+                    TransactionStatus status = tranny.Commit();
+                    return flagAction && status == TransactionStatus.Committed;
                 }
-                catch (Exception)
+                catch (Exception ex)
                 {
-                    if (tranny != null && tranny.HasStarted())
+                    System.Diagnostics.Trace.WriteLine($"Transaction '{transactionName}' failed: {ex}");
+                    if (tranny.HasStarted() && !tranny.HasEnded())
                     {
                         tranny.RollBack();
                     }
                     return false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                System.Diagnostics.Trace.WriteLine($"Transaction '{transactionName}' failed: {ex}");
                 return false;
             }
         }

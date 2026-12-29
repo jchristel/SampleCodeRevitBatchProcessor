@@ -552,6 +552,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
             // need to whipe that list first
             // need to log results for user information
 
+            _errors.Clear();
             bool prerequisitesMet = ValidateSupersedePrerequisites();
 
             // proceed only if all prerequisites are met
@@ -595,6 +596,7 @@ namespace duHastNet.DocManager.Core.Models.CurrentFolder
         /// <returns>True if metadata for all files was extracted succesfully, otherwise False</returns>
         public bool GetIncomingFilesMetadata(List<Document> currentDocuments)
         {
+            _errors.Clear();
             bool prerequisitesMet = ValidateSupersedePrerequisites();
             if (!prerequisitesMet)
             {

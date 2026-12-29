@@ -55,7 +55,7 @@ def main():
         output.print_md("**Error Message:**")
         output.print_md(str(ex))
         output.print_md("\n**Please check:**")
-        output.print_md("- Database path is correct in PyRevitDocumentListViewModel.cs")
+        output.print_md("- A database path is set in the Document Manager settings")
         output.print_md("- Assembly references are correct in this script")
         output.print_md("- All required DLLs are available")
 

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <RootNamespace>duHastNet.UI.CustomControls</RootNamespace>
     <AssemblyName>duHastUICustomControls.25.0.1.2</AssemblyName>

@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<!-- Set target framework -->
-		<TargetFramework>net8.0</TargetFramework>
+		<TargetFramework>net10.0</TargetFramework>
 		
 		<!-- Enable implicit usings -->
 		<ImplicitUsings>enable</ImplicitUsings>
@@ -22,7 +22,7 @@
 		<FileVersion>1.0.4.0</FileVersion>
 		<Version>1.0.4</Version>
 		
-		<!-- Prevent the target framework folder (net8.0) from being appended -->
+		<!-- Prevent the target framework folder (net10.0) from being appended -->
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
 		<!-- Keep runtime identifier out of the output path but select win-x64 assets -->
@@ -40,5 +40,7 @@
 		<PackageReference Include="CsvHelper" Version="33.1.0" />
 		<PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
 		<PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
+		<!-- sqlite-net-pcl brings in 2.1.2, which has a known vulnerability (GHSA-2m69-gcr7-jv3q) -->
+		<PackageReference Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.14" />
 	</ItemGroup>
 </Project>

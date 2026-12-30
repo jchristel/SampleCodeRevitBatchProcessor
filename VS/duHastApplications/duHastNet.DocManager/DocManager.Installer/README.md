@@ -25,7 +25,7 @@ version: `-p:InstallerVersion=1.2.3` (numbers only, major.minor.build).
   - all users: `C:\Program Files\duHast\DocManager` (needs administrator rights)
   - just for you: `%LocalAppData%\Programs\duHast\DocManager`
 - Start menu entry *duHast > DocManager*.
-- Needs the **.NET 8 Desktop Runtime (x64)**: the setup stops with a message and the download link when it is missing.
+- Needs the **.NET 10 Desktop Runtime (x64)**: the setup stops with a message and the download link when it is missing.
 - Same `UpgradeCode` as the previous installers, so installing a newer version replaces the installed one (all users replaces all users, just for you
   replaces just for you: Windows Installer does not upgrade across the two).
 - Settings are not touched: the app keeps them in `%LocalAppData%\duHast`, they stay when the app is uninstalled or upgraded.

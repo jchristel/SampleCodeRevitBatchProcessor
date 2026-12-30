@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <!-- Set supported OS platform version to Windows 7 -->
@@ -28,7 +28,7 @@
 
     <!-- Match your build script's expected path -->
     <OutputPath>bin\x64\$(Configuration)\</OutputPath>
-    <!-- Prevent the target framework folder (net8.0) from being appended -->
+    <!-- Prevent the target framework folder (net10.0) from being appended -->
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
     <!-- Keep runtime identifier out of the output path but select win-x64 assets -->

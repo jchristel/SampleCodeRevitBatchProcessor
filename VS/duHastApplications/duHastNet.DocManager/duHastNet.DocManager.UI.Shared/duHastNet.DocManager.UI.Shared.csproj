@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<!-- Set target framework -->
-		<TargetFramework>net8.0-windows</TargetFramework>
+		<TargetFramework>net10.0-windows</TargetFramework>
 
 		<!-- Include WPF -->
 		<UseWPF>true</UseWPF>
@@ -28,7 +28,7 @@
 		<FileVersion>1.0.4.0</FileVersion>
 		<Version>1.0.4</Version>
 
-		<!-- Prevent the target framework folder (net8.0-windows) from being appended -->
+		<!-- Prevent the target framework folder (net10.0-windows) from being appended -->
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 
 		<!-- Keep runtime identifier out of the output path but select win-x64 assets -->

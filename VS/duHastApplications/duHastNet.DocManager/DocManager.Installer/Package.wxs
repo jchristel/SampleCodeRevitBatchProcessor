@@ -36,15 +36,15 @@
     <Property Id="ARPCOMMENTS" Value="Document Manager for tracking and managing project documentation" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/jchristel/SampleCodeRevitBatchProcessor" />
 
-    <!-- the app needs the .NET 8 Desktop Runtime (x64) -->
-    <netfx:DotNetCompatibilityCheck Id="DotNet8DesktopRuntime"
-                                    Property="DOTNET8_DESKTOP_RUNTIME"
+    <!-- the app needs the .NET 10 Desktop Runtime (x64) -->
+    <netfx:DotNetCompatibilityCheck Id="DotNet10DesktopRuntime"
+                                    Property="DOTNET10_DESKTOP_RUNTIME"
                                     RuntimeType="desktop"
                                     Platform="x64"
-                                    Version="8.0.0"
+                                    Version="10.0.0"
                                     RollForward="latestMinor" />
-    <Launch Condition="Installed OR DOTNET8_DESKTOP_RUNTIME = &quot;0&quot;"
-            Message="DocManager needs the .NET 8 Desktop Runtime (x64). Install it from https://dotnet.microsoft.com/download/dotnet/8.0 and run this setup again." />
+    <Launch Condition="Installed OR DOTNET10_DESKTOP_RUNTIME = &quot;0&quot;"
+            Message="DocManager needs the .NET 10 Desktop Runtime (x64). Install it from https://dotnet.microsoft.com/download/dotnet/10.0 and run this setup again." />
 
     <!-- install dialogs: licence, then per user or all users, then the folder -->
     <Property Id="ApplicationFolderName" Value="duHast\DocManager" />

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>duHastNet.RevitUtils</RootNamespace>
     <AssemblyName>RevitUtils.25.0.1.2</AssemblyName>
     <OutputType>Library</OutputType>
@@ -17,10 +17,10 @@
     <PlatformTarget>x64</PlatformTarget>
   </PropertyGroup>
 
-  <!-- Revit 2025 API References (.NET 8), compile only: not copied to output -->
+  <!-- Revit 2027 API References (.NET 10), compile only: not copied to output -->
   <ItemGroup>
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.20" ExcludeAssets="runtime" PrivateAssets="All" />
-    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.20" ExcludeAssets="runtime" PrivateAssets="All" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2027.0.0" ExcludeAssets="runtime" PrivateAssets="All" />
+    <PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2027.0.0" ExcludeAssets="runtime" PrivateAssets="All" />
   </ItemGroup>
 
   <!-- Reference to your converted Utils library -->

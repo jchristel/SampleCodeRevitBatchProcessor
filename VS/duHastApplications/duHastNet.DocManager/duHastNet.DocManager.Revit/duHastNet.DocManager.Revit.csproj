@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
 		<!-- Set target framework -->
-		<TargetFramework>net8.0-windows</TargetFramework>
+		<TargetFramework>net10.0-windows</TargetFramework>
 
 		<!-- Include WPF -->
 		<UseWPF>true</UseWPF>
@@ -31,7 +31,7 @@
 		<!-- Match your build script's expected path -->
 		<OutputPath>bin\x64\$(Configuration)\</OutputPath>
 
-		<!-- Prevent the target framework folder (net8.0-windows) from being appended -->
+		<!-- Prevent the target framework folder (net10.0-windows) from being appended -->
 		<AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
 		<!-- Keep runtime identifier out of the output path but select win-x64 assets -->
 		<AppendRuntimeIdentifierToOutputPath>false</AppendRuntimeIdentifierToOutputPath>
@@ -48,8 +48,8 @@
 		<ProjectReference Include="..\duHastNet.DocManager.UI.Shared\duHastNet.DocManager.UI.Shared.csproj" />
 
 		<!-- Revit API references - compile only, not copied to output -->
-		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2025.4.20" ExcludeAssets="runtime" PrivateAssets="All" />
-		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2025.4.20" ExcludeAssets="runtime" PrivateAssets="All" />
+		<PackageReference Include="Nice3point.Revit.Api.RevitAPI" Version="2027.0.0" ExcludeAssets="runtime" PrivateAssets="All" />
+		<PackageReference Include="Nice3point.Revit.Api.RevitAPIUI" Version="2027.0.0" ExcludeAssets="runtime" PrivateAssets="All" />
     <!-- doc manager settings dll reference -->
     <Reference Include="DocManagerSettingsUI.25.0.1.2">
       <HintPath>..\\..\\..\\_References\\duHast\\DocManagerSettingsUI.25.0.1.2.dll</HintPath>

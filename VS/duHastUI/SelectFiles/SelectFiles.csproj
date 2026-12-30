@@ -2,7 +2,7 @@
 
   <!-- The XAML is loaded from Python (see XamlLoader.py): this project is for editing it in the designer. -->
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <UseWPF>true</UseWPF>
     <OutputType>Library</OutputType>
     <RootNamespace>SelectFiles</RootNamespace>

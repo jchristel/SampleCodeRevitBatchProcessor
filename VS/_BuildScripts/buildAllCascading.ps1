@@ -246,7 +246,7 @@ function Build-Solution {
     Write-Host "Building $solutionPath in $BuildConfig mode..." -ForegroundColor Yellow
     
     # Ensure MSBuild exists
-    $msbuildPath = "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
+    $msbuildPath = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
     if (!(Test-Path $msbuildPath)) {
         Write-Host "Error: MSBuild not found at $msbuildPath" -ForegroundColor Red
         return $false
@@ -299,7 +299,7 @@ function Get-PyRevitExtensionName {
     param ($branchName)
     
     # Check if branch starts with net8 or contains net8
-    if ($branchName -match "^net8" -or $branchName -match "net8") {
+    if ($branchName -match "net8" -or $branchName -match "net10") {
         return "duHast-2025.extension"
     }
     # Check if branch starts with net48 or contains net48
@@ -308,7 +308,7 @@ function Get-PyRevitExtensionName {
     }
     # Default fallback - you can customize this logic
     else {
-        Write-Host "Warning: Branch '$branchName' doesn't match expected patterns (net8*/net48*)." -ForegroundColor Yellow
+        Write-Host "Warning: Branch '$branchName' doesn't match expected patterns (net10*/net8*/net48*)." -ForegroundColor Yellow
         Write-Host "Available options:" -ForegroundColor Yellow
         Write-Host "1. duHast-2025.extension (net8)" -ForegroundColor Yellow
         Write-Host "2. duHast-2024.extension (net48)" -ForegroundColor Yellow

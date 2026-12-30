@@ -96,7 +96,7 @@ if ($buildConfig -ne "Release" -and $buildConfig -ne "Debug") {
 }
 
 # Ensure MSBuild exists
-$msbuildPath = "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe"
+$msbuildPath = "C:\Program Files\Microsoft Visual Studio\18\Community\MSBuild\Current\Bin\MSBuild.exe"
 if (!(Test-Path $msbuildPath)) {
     Write-Host "Error: MSBuild not found at $msbuildPath. Ensure Visual Studio is installed." -ForegroundColor Red
     Read-Host "Press Enter to exit"

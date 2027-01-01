@@ -135,7 +135,7 @@ def get_2d_points_from_solid(element):
     return all_element_points
 
 
-def get_solids_from_geometry(geometry_element, solids=None):
+def get_solids_from_geometry(geometry_element, solids=None, include_solids_without_id=False):
     """
     Collects the solids out of a geometry element, recursing into geometry instances.
 
@@ -147,6 +147,13 @@ def get_solids_from_geometry(geometry_element, solids=None):
     :type geometry_element: Autodesk.Revit.DB.GeometryElement
     :param solids: Accumulator, used when recursing.
     :type solids: list
+    :param include_solids_without_id: Whether to keep a solid whose Id is the invalid element id, defaults to False.
+
+        Off by default so every existing caller measures exactly what it always has. The solids of a curtain wall
+        panel all carry that id (measured on a real model: 17 of 17), so a panel measures as having no geometry
+        unless this is True. Why such a solid was skipped at all is not recorded, which is why it is a choice the
+        caller makes and not a change of behaviour.
+    :type include_solids_without_id: bool
 
     :return: A list of solids with a volume greater than zero.
     :rtype: list of Autodesk.Revit.DB.Solid
@@ -161,7 +168,10 @@ def get_solids_from_geometry(geometry_element, solids=None):
 
         # a solid sitting directly in the element
         if isinstance(geometry_obj, Solid):
-            if geometry_obj.Id == ElementId.InvalidElementId.Value:
+            if (
+                not include_solids_without_id
+                and geometry_obj.Id == ElementId.InvalidElementId.Value
+            ):
                 continue
             if geometry_obj.Volume > 0:
                 solids.append(geometry_obj)
@@ -176,7 +186,9 @@ def get_solids_from_geometry(geometry_element, solids=None):
             continue  # a curve, a line, a mesh - nothing with a volume
         instance_geometry = get_instance_geometry()
         if instance_geometry is not None:
-            get_solids_from_geometry(instance_geometry, solids)
+            get_solids_from_geometry(
+                instance_geometry, solids, include_solids_without_id
+            )
 
     return solids
 
@@ -275,7 +287,11 @@ def get_bounding_box_from_family_geometry(geometry_element):
 
 
 def _get_family_instance_solids(
-    family_instance, options, include_sub_components, visited=None
+    family_instance,
+    options,
+    include_sub_components,
+    visited=None,
+    include_solids_without_id=False,
 ):
     """
     Collects the solids of a family instance, optionally reaching into its shared
@@ -300,6 +316,8 @@ def _get_family_instance_solids(
     :type include_sub_components: bool
     :param visited: Accumulator of element ids already measured, used when recursing.
     :type visited: set
+    :param include_solids_without_id: Passed to get_solids_from_geometry, defaults to False.
+    :type include_solids_without_id: bool
 
     :return: A list of solids, empty when nothing measurable was found.
     :rtype: list of Autodesk.Revit.DB.Solid
@@ -309,7 +327,7 @@ def _get_family_instance_solids(
 
     geometry_element = family_instance.get_Geometry(options)
     if geometry_element is not None:
-        get_solids_from_geometry(geometry_element, solids)
+        get_solids_from_geometry(geometry_element, solids, include_solids_without_id)
 
     if not include_sub_components:
         return solids
@@ -339,7 +357,11 @@ def _get_family_instance_solids(
             continue
         solids.extend(
             _get_family_instance_solids(
-                sub_element, options, include_sub_components, visited
+                sub_element,
+                options,
+                include_sub_components,
+                visited,
+                include_solids_without_id,
             )
         )
 
@@ -347,7 +369,10 @@ def _get_family_instance_solids(
 
 
 def get_oriented_bounding_box_from_family_instance(
-    family_instance, options=None, include_sub_components=False
+    family_instance,
+    options=None,
+    include_sub_components=False,
+    include_solids_without_id=False,
 ):
     """
     Returns a bounding box of a family instance's solids that KEEPS the
@@ -382,6 +407,10 @@ def get_oriented_bounding_box_from_family_instance(
         Opt in where the nested content IS the object being measured, as a casework
         run's carcass is.
     :type include_sub_components: bool
+    :param include_solids_without_id: Whether to measure solids whose Id is the invalid element id,
+        defaults to False. A curtain wall panel's solids all have it, so a panel is measured only
+        when this is True (see get_solids_from_geometry).
+    :type include_solids_without_id: bool
 
     :return: A bounding box in the instance's coordinate system, with its
         Transform set to the instance transform, or None when the instance has
@@ -393,6 +422,7 @@ def get_oriented_bounding_box_from_family_instance(
         family_instance,
         options if options is not None else Options(),
         include_sub_components,
+        include_solids_without_id=include_solids_without_id,
     )
     if len(solids) == 0:
         # a real state rather than a failure: some families carry no 3D geometry

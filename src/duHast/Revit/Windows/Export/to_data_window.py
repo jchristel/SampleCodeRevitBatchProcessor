@@ -94,7 +94,7 @@ def _get_room_entries(doc, revit_window, get_room_fn):
     return entries
 
 
-def populate_data_window_object(doc, revit_window):
+def populate_data_window_object(doc, revit_window, include_solids_without_id=False):
     """
     Returns a custom window data object populated with some data from the revit model window past in.
 
@@ -110,6 +110,9 @@ def populate_data_window_object(doc, revit_window):
     :type doc: Autodesk.Revit.DB.Document
     :param revit_window: A revit window instance.
     :type revit_window: Autodesk.Revit.DB.FamilyInstance
+    :param include_solids_without_id: Measure solids whose Id is the invalid element id too, defaults to False.
+        Needed for a curtain wall panel, whose solids all have it (see get_solids_from_geometry).
+    :type include_solids_without_id: bool
 
     :return: A data window object instance.
     :rtype: :class:`.DataWindow`
@@ -132,7 +135,7 @@ def populate_data_window_object(doc, revit_window):
     # The placement rides on the box Transform, which
     # convert_bounding_box_to_flattened_2d_points applies to the corners below.
     window_bounding_box = get_oriented_bounding_box_from_family_instance(
-        revit_window, opts
+        revit_window, opts, include_solids_without_id=include_solids_without_id
     )
     # only export window data if 3D geometry is available
     # if no geometry is available, return None

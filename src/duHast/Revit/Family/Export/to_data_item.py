@@ -347,7 +347,7 @@ def get_authored_level_id(revit_family_instance):
     return None
 
 
-def get_item_level_data(doc, revit_family_instance):
+def get_item_level_data(doc, revit_family_instance, levels=None):
     """
     The level an item belongs to: the authored one where there is one, the
     nearest level below its geometry otherwise.
@@ -374,6 +374,9 @@ def get_item_level_data(doc, revit_family_instance):
     :type doc: Autodesk.Revit.DB.Document
     :param revit_family_instance: A placed Revit family instance.
     :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+    :param levels: The project's levels in ascending order, for the geometry fallback, defaults to None (read them
+        here). A caller converting many instances reads them once and passes them in.
+    :type levels: list of Autodesk.Revit.DB.Level, optional
 
     :return: A populated data level instance.
     :rtype: :class:`.DataLevel`
@@ -381,7 +384,7 @@ def get_item_level_data(doc, revit_family_instance):
 
     level_id = get_authored_level_id(revit_family_instance)
     if level_id is None:
-        return get_level_data_by_bounding_box(doc, revit_family_instance)
+        return get_level_data_by_bounding_box(doc, revit_family_instance, levels)
 
     level_element = doc.GetElement(level_id)
     if level_element is None:
@@ -389,7 +392,7 @@ def get_item_level_data(doc, revit_family_instance):
         # instance. Fall through rather than exporting a name for an element
         # that is not there; see get_level_data on why None must never reach
         # Element.Name.GetValue.
-        return get_level_data_by_bounding_box(doc, revit_family_instance)
+        return get_level_data_by_bounding_box(doc, revit_family_instance, levels)
 
     level_d = DataLevel()
     level_d.name = encode_utf8(Element.Name.GetValue(level_element))
@@ -409,7 +412,7 @@ def get_item_level_data(doc, revit_family_instance):
     return level_d
 
 
-def get_level_data_by_bounding_box(doc, revit_family_instance):
+def get_level_data_by_bounding_box(doc, revit_family_instance, levels=None):
     """
     Determines the nearest level below a family instance by comparing the lowest
     Z coordinate of its solid geometry against the ascending list of project levels.
@@ -437,6 +440,8 @@ def get_level_data_by_bounding_box(doc, revit_family_instance):
     :type doc: Autodesk.Revit.DB.Document
     :param revit_family_instance: A placed Revit family instance.
     :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+    :param levels: The project's levels in ascending order, defaults to None (read them here).
+    :type levels: list of Autodesk.Revit.DB.Level, optional
 
     :return: A populated data level instance.
     :rtype: :class:`.DataLevel`
@@ -455,7 +460,7 @@ def get_level_data_by_bounding_box(doc, revit_family_instance):
     best_level = None
     first_level = None  # fallback when item is below all levels
 
-    for level in get_levels_list_ascending(doc):
+    for level in get_levels_list_ascending(doc) if levels is None else levels:
         if first_level is None:
             first_level = level
         if level.ProjectElevation <= bbox_min_z:
@@ -544,7 +549,7 @@ def get_footprint_polygons(doc, revit_family_instance):
 # Core populate function
 # ---------------------------------------------------------------------------
 
-def populate_data_item_object(doc, revit_family_instance):
+def populate_data_item_object(doc, revit_family_instance, levels=None):
     """
     Returns a :class:`.DataItem` populated from a single placed family instance.
 
@@ -567,6 +572,8 @@ def populate_data_item_object(doc, revit_family_instance):
     :type doc: Autodesk.Revit.DB.Document
     :param revit_family_instance: A placed Revit family instance.
     :type revit_family_instance: Autodesk.Revit.DB.FamilyInstance
+    :param levels: The project's levels in ascending order, defaults to None (read when needed).
+    :type levels: list of Autodesk.Revit.DB.Level, optional
 
     :return: A populated data item object, or *None*.
     :rtype: :class:`.DataItem` or None
@@ -600,7 +607,7 @@ def populate_data_item_object(doc, revit_family_instance):
     # The level the modeller assigned, falling back to the solid geometry
     # bounding box for a family that states none - see get_item_level_data for
     # why that order and not the other.
-    data_i.level = get_item_level_data(doc, revit_family_instance)
+    data_i.level = get_item_level_data(doc, revit_family_instance, levels)
 
     # model, phasing, design set
     data_i.revit_model = get_model_data(doc=doc)
@@ -646,6 +653,9 @@ def get_all_item_data(doc, categories=None, level_ids=None):
 
     all_item_data = []
     level_values = get_level_id_values(level_ids)
+    # Read once: collecting the levels took 114 ms on a large model (three levels, many elements), and it was done for
+    # every instance that states no level of its own - 3060 of 12581 there, about six minutes of an export.
+    levels = list(get_levels_list_ascending(doc))
 
     for category in categories:
         category_filter = ElementCategoryFilter(category)
@@ -661,7 +671,7 @@ def get_all_item_data(doc, categories=None, level_ids=None):
                 authored = get_authored_level_id(instance)
                 if authored is not None and get_el_id_int(authored) not in level_values:
                     continue
-            item_data = populate_data_item_object(doc, instance)
+            item_data = populate_data_item_object(doc, instance, levels)
             if item_data is not None:
                 if level_values is not None and authored is None and item_data.level.id not in level_values:
                     # the level was worked out from the geometry, so it is only known now
